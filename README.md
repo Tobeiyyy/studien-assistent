@@ -1,5 +1,9 @@
 # Studien-Assistent für Claude und ChatGPT
 
+> **Wichtig:** Die Zip **nicht** in einen Chat hochladen oder hineinziehen – auch nicht in der Desktop-App. Dort kann der Assistent nichts
+> installieren und nicht auf Moodle zugreifen. Stattdessen entpacken und den Ordner in der **Claude-Desktop-App**
+> (Tab Code) oder der **ChatGPT-Desktop-App** öffnen – Schritt für Schritt unter „Einrichtung“.
+
 Ein Lern-Assistent, der in deinem Studienordner lebt:
 
 - **Moodle kommt automatisch:** Folien, Übungen, Ankündigungen, Abgabetermine und Noten landen in einem Ordner pro Fach.
@@ -59,7 +63,8 @@ Befehle schreibst du in ChatGPT mit `$` statt `/` – also `$klausur KoRe` statt
 **Pro Fach eine eigene Session.** Für jedes Fach, das du lernst, in der Claude-App auf **+ New** klicken (oder
 `Strg+N`), wieder deinen Studienordner wählen (Schritt 5) und z.B. `/klausur KoRe` tippen. So bleibt jede
 Unterhaltung bei einem Fach. Dein Fortschritt liegt im Ordner – du kannst jede Session jederzeit schließen und später
-in einer neuen weitermachen.
+in einer neuen weitermachen. Für Allgemeines („Was ist fällig?“, „Was gibt’s Neues?“) einfach eine kurze neue Session
+im Studienordner öffnen – so bleiben die Fach-Sessions beim Thema.
 
 | Befehl | Wofür |
 |---|---|
@@ -107,6 +112,6 @@ nur die Dateien in diesem Ordner, mit denen er gerade arbeitet.
 
 ## Update
 
-Wenn du eine neue Version bekommst: nur die Ordner `.claude\skills` und `_assistant\tools` aus der neuen Zip in
-deinen Studienordner kopieren und ersetzen. Deine Unterlagen und dein Fortschritt bleiben unberührt.
-(`.claude` ist ein versteckter Ordner – im Explorer unter **Ansicht** → Haken bei **Ausgeblendete Elemente**.)
+Wenn du eine neue Version bekommst: aus der neuen Zip nur diese Ordner in deinen Studienordner kopieren und ersetzen:
+`.claude\skills` (Claude), `.agents\skills` (ChatGPT), `_assistant\tools` und `_assistant\setup`.
+Deine Unterlagen, dein Fortschritt und deine Einstellungen bleiben unberührt.

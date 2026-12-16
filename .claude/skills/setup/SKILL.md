@@ -52,6 +52,8 @@ im Moment nur unter Windows, Mac kommt später." and stop.
   Datei öffnen, **Haken bei "Add python.exe to PATH" setzen**, "Install Now". Then: die App ganz schließen, neu öffnen,
   in diesem Ordner eine neue Session starten und wieder `/setup` tippen. Stop here.
 - Libraries: `python -m pip install --user --quiet --disable-pip-version-check pymupdf python-pptx python-docx certifi pypdf`
+  Run the two pip commands of this step exactly as written (no extra packages or flags): in Claude Code
+  they are pre-approved; any other pip install asks the student first, on purpose.
 - Self-test: `python -c "import lxml.etree, pymupdf, pptx, docx, certifi, pypdf"`. If it fails with a DLL error in lxml:
   `python -m pip install --user --quiet --force-reinstall --no-cache-dir lxml` and test again; if it still fails, say
   Word/PowerPoint are read through a built-in fallback (same text) and go on.
@@ -136,18 +138,20 @@ First show the defaults in one short message, so they know what they get without
 "So arbeite ich, wenn du nichts änderst:"
 - kurze Nachrichten, ein Schritt pro Nachricht
 - du rechnest und schreibst selbst – ich gebe erst Hinweise, die Lösung nach deinem Versuch
-- jede Übungseinheit startet mit einer Wiederholung deiner alten Fehler
+- jeder Fachblock startet mit ca. 10 Minuten Wiederholung: offene Fehler, Themen vom Vortag, ältere im Wechsel
 - Prüfungsvorbereitung ab 14 Tage vorher, in der letzten Woche täglich eine Probeklausur
 - ich sage dir direkt, wenn etwas falsch ist oder Zeitverschwendung wäre
 - ich merke mir, was bei dir funktioniert, und passe mich an
 
-Then ask with a multiple-choice question tool if the app has one (Claude Code: **AskUserQuestion**, one call,
-recommended option first; "Other" lets them type their own) – otherwise ask the same as one plain message with
-numbered options, answerable like "1a 2a 3b 4a":
+Then ask with a multiple-choice question tool if the app has one (Claude Code: **AskUserQuestion**, recommended
+option first; "Other" lets them type their own; it takes at most 4 questions per call, so 1–4 in one call and 5 right
+after) – otherwise ask the same as one plain message with numbered options, answerable like "1a 2a 3b 4a 5a":
 1. Nachrichten: "Kurz, Schritt für Schritt (Empfohlen)" / "Ausführlich am Stück" / "Je nach Thema"
 2. Beim Üben: "Erst Hinweise, Lösung nach meinem Versuch (Empfohlen)" / "Lösung gleich zeigen, dann erklären"
 3. Prüfungsstart: "14 Tage vorher (Empfohlen)" / "7 Tage vorher" / "3 Tage vorher"
 4. Ton: "Direkt, mit Widerspruch wenn nötig (Empfohlen)" / "Freundlich und vorsichtig"
+5. Wiederholung am Anfang jedes Fachblocks: "Ca. 10 Min – Fehler, Vortag, ältere im Wechsel (Empfohlen)" /
+   "Ca. 5 Min – nur Fehler und Vortag" / "Ca. 20 Min – alle bisherigen Themen" / "Keine Wiederholung"
 Then one open question in plain text: "Was nervt dich an KI-Tutoren oder Lern-Apps? (Darf auch 'nichts' sein.)"
 Write everything to `_assistant/memory/lernvorlieben.md` (frontmatter `name`, `description`, `metadata.type: user`;
 plus the language from above; only deviations from the defaults and the annoyances, each as a rule) and keep the line
@@ -155,6 +159,20 @@ in `_assistant/memory/MEMORY.md`. Then say in one line what you will do differen
 Tell them it can be changed any time – just say "ab jetzt bitte …".
 
 ## 9. Neues automatisch holen (no question)
+Only if Moodle is connected (step 3). Switch on the background check: it runs `auto_check.py` on every message the
+student sends and starts a Moodle pull when the last one is older than 6 hours. The pack ships without it on purpose –
+before Python is installed, every message would show a hook error. Skip whatever is already there.
+- One line first: "Ich schalte jetzt den automatischen Abruf ein – dafür ändere ich eine Einstellungsdatei in diesem
+  Ordner. Bitte erlauben."
+- `.claude/settings.json` (Claude Code): keep `permissions` as it is and add next to it
+  `"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "pythonw", "args": ["${CLAUDE_PROJECT_DIR}/_assistant/tools/auto_check.py"], "timeout": 10}]}]}`
+  Keep this exact form (`command` + `args`, `pythonw`): Claude Code then starts Python directly, with no shell in
+  between, so it works the same whether the PC has Git Bash or only PowerShell; `pythonw` never opens a console
+  window, and its one line of output still reaches Claude.
+- `.codex/hooks.json` (ChatGPT): `{"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python _assistant/tools/auto_check.py"}]}]}}`
+Write both files whichever app you run in, so the student can switch apps later. The check works once the app has
+been restarted (step 10 reminds them if Python was just installed).
+
 Tell the student, one short message: "Du musst nichts tun: Immer wenn du mir schreibst und der letzte Moodle-Abruf
 älter als 6 Stunden ist, hole ich im Hintergrund das Neue – egal ob in einer neuen oder einer alten Session. Und mit
 `/sync` jederzeit sofort."
@@ -180,6 +198,8 @@ Also write the same overview to `ANLEITUNG.md` in this folder so they can reread
 - **Pro Fach eine Session:** in der App eine neue Session/einen neuen Chat in diesem Ordner starten, z.B. `/klausur <Kurzname>`. Die Session
   kannst du offen lassen und immer wieder weitermachen – oder schließen: der Stand liegt im Ordner, eine neue Session
   macht genau dort weiter.
+- Für Allgemeines ("Was ist fällig?", "Was gibt's Neues?") eine kurze neue Session im Ordner öffnen – so bleiben
+  die Fach-Sessions beim Thema.
 - Sag mir einfach, wenn dich etwas stört ("ab jetzt bitte …") – ich merke es mir.
 
 **Befehle – kannst du nutzen, musst du nicht** (table: Befehl | wofür | Beispiel aus ihren Fächern): `/hilfe`, `/sync`,

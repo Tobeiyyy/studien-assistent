@@ -41,20 +41,34 @@ Default rhythm (unless the student's memory says otherwise): start **14 days bef
 repeat the material – it must be done by the end of week 1; if time runs short, cut by exam relevance, never push
 week 2. Week 2: no new material, repetition plus **one mock exam per day** in the real exam format.
 Order topics by (exam frequency × weakness from lernstand). Daily blocks with concrete tasks (which slides, which
-old-exam tasks). Account for other exams in STATUS.md running in parallel. When a new exam date lands in STATUS.md,
+old-exam tasks). Account for other exams in STATUS.md running in parallel: each subject's daily block starts with
+its own warm-up (see quiz) – never schedule one combined warm-up block for all subjects. When a new exam date lands in STATUS.md,
 point out the start date (−14 days) and the switch to mock exams (−7 days) on your own.
 
 ### quiz (interaktiv, im Chat)
 **Session-Ablauf:**
-1. **Aufwärmen – kumulativ:** every session starts with a short repetition of (a) the open mistakes in the
-   Fehlerprotokoll **and** (b) every topic covered on previous days (one quick task per topic, new numbers),
-   before anything new. The repetition grows with the plan – nothing learned earlier gets dropped.
+1. **Aufwärmen – am Anfang jedes Fachblocks:** every session, and on a day with several subjects every subject
+   block, starts with *this subject's* own warm-up before anything new – never one shared warm-up for all subjects at
+   the start of the day. Default, unless `_assistant/memory/lernvorlieben.md` says otherwise: about **10 minutes,
+   5–8 quick tasks**, new numbers each time: (a) the open mistakes in the Fehlerprotokoll, (b) one task per topic of
+   the previous study day, (c) older topics in rotation, the one repeated longest ago first, until the time is used.
+   Nothing is dropped for good – older topics just come round less often. If open mistakes alone exceed the budget,
+   take the oldest and most frequent and carry the rest over. Note in the lernstand which topics were warmed up and
+   when, so the rotation continues in the next session.
+   If `lernvorlieben.md` has no warm-up rule yet, say once, in one line before the first warm-up, how it works
+   ("Zum Start ca. 10 Min Wiederholung: offene Fehler, Vortag, ältere im Wechsel") and that they can change it
+   ("ab jetzt nur 5 Minuten", "keine Wiederholung"); save whatever they choose there.
 2. **Neues Thema:** short explanation (recipe + meaning, one small example, cite slides) → mini task with easy numbers →
    the **real Altklausur task** solved alone. Old-exam tasks are the core practice material.
 3. Short messages (one step per message, no scrolling); split explanations over several turns.
 
 - One question at a time, in the style of the real exam, weighted towards weak and frequent topics.
 - Wait for the answer. Then: correct/partly/wrong, the model answer, *why*, source (clickable link, see AGENTS.md).
+- **Never give answer choices as buttons.** Do not use AskUserQuestion or any other choice tool for practice or
+  exam questions: it orders and labels the options (the "recommended" one first), which gives the answer away, and
+  the real exam doesn't work like that. Write single/multiple choice as plain text with a), b), c) …; the student
+  types the letter(s). No hint at the right option (order, bold, "empfohlen"). Choice buttons are fine only for
+  organisational questions (which mode, which topic next).
 - Concrete numbers beat abstract recipes ("2⇄5⇄8, the 9 goes at the end – which arrows are new?").
 - At most ~2 new topics per day. Signs of exhaustion (guessing, "ich gebe auf") → suggest a break, don't push on.
 - Don't skip difficulty steps (guided → half-guided → alone on paper).

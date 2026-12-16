@@ -1,4 +1,4 @@
-# Study assistant: the pack's own scripts and its library install run without asking (outside the sandbox,
+# Study assistant: the pack's own scripts run without asking (outside the sandbox,
 # because they need internet and write to %APPDATA%). Everything else keeps Codex's normal approval.
 prefix_rule(pattern = ["python", ["_assistant/tools/sync.py", "_assistant\\tools\\sync.py"]], decision = "allow",
             justification = "Study assistant: text index of the study folder")
@@ -8,5 +8,3 @@ prefix_rule(pattern = ["python", ["_assistant/tools/folien_auszug.py", "_assista
             justification = "Study assistant: cut slide pages into a PDF")
 prefix_rule(pattern = ["python", ["_assistant/tools/auto_check.py", "_assistant\\tools\\auto_check.py"]], decision = "allow",
             justification = "Study assistant: start a background Moodle pull when the last one is older than 6 hours")
-prefix_rule(pattern = ["python", "-m", "pip", "install", "--user"], decision = "allow",
-            justification = "Study assistant: install the Python libraries it needs")

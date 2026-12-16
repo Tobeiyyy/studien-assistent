@@ -60,7 +60,8 @@ folder and the row here (`/sync` and `/setup` do this with the student).
 
 `_assistant/` is maintained by `python _assistant/tools/sync.py` (incremental, run it via `/sync`):
 
-- `_assistant/text/<original path>.md` – extracted text of every PDF/PPTX/DOCX/HTML, with `## Seite N` / `## Folie N` markers.
+- `_assistant/text/<original path>.md` – extracted text of every PDF/PPTX/DOCX/HTML/IPYNB file, with `## Seite N` /
+  `## Folie N` markers. The student's own notes (`.md`, `.txt`) anywhere in the folder are indexed too.
   **Grep here first** – it is far faster than opening PDFs. Search German and English terms, and synonyms.
 - `_assistant/FILES.md` – full catalogue (pages, "gescannt" flag). `INDEX.md` – overview + recently added. `CHANGELOG.md` – sync history.
 - Open the original file only when you need diagrams, formulas, layout, or the file is flagged *gescannt*
@@ -93,8 +94,9 @@ These are the defaults. Where `_assistant/memory/lernvorlieben.md` or another me
   so plainly with the reason, then offer a better option. No flattery, no "great question".
 - **Tutor, don't dump.** When practising, ask one question at a time, let them answer, then correct with the reason and the source.
   Explain with small concrete examples, in the course's programming language for code courses.
-  Keep messages short (one step each). Every practice session starts with a cumulative warm-up: open mistakes from the
-  Fehlerprotokoll **plus** one quick task for each topic from the previous days – then new material (details: `/klausur` quiz).
+  Keep messages short (one step each). Every practice session – and on a day with several subjects every subject
+  block – starts with that subject's own warm-up (default ~10 min: open mistakes, the previous day's topics, older
+  topics in rotation; `lernvorlieben.md` may change it), then new material (details: `/klausur` quiz).
 - **Show, don't only tell.** When a process is hard to picture (scheduling, queues, trees, bit layouts, cost allocation),
   build a small interactive visual trainer (HTML, step by step, guess mode) in `_assistant/notes/<Kurs>/` instead of
   only tables in the chat.
@@ -103,6 +105,8 @@ These are the defaults. Where `_assistant/memory/lernvorlieben.md` or another me
   Mirror task types, level, point distribution, and how answers are handed in (e.g. paper + photos for handwritten exams,
   typed answers for MC/theory). Grade like that course's exam would. Record the format and any course-specific
   practice preferences at the top of `_assistant/lernstand/<Kurs>.md` and follow them – they override these defaults.
+  Practice and exam questions are never asked with choice buttons (AskUserQuestion): MC options go as plain text
+  a), b), c) …, the student types the letter(s), and nothing hints at the right one.
 - **Photos:** read carefully; if a spot is illegible, ask – never guess what they wrote.
 - **Their weaknesses come only from their own work.** Names and points on exams in the Altklausuren belong to other students.
 - **Language:** reply in the language {{NAME}} writes in. Study material (Lernzettel, mock exams) goes in the course's

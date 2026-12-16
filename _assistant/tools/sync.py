@@ -30,7 +30,8 @@ MANIFEST = ASSISTANT / "manifest.json"
 
 # Folders never walked (build output, IDE caches, private paperwork, this tool itself)
 SKIP_DIRS = {".vs", "bin", "obj", ".idea", "cmake-build-debug", "node_modules", ".git",
-             "_assistant", ".claude", ".agents", ".codex", "Organisatorisches", "__pycache__"}
+             "_assistant", ".claude", ".agents", ".codex", "Organisatorisches", "__pycache__",
+             ".obsidian", ".trash"}  # Obsidian vault settings and its bin of deleted notes
 TEXT_EXT = {".pdf", ".pptx", ".docx", ".html", ".htm", ".ipynb", ".txt", ".md"}
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".heic", ".webp"}
 SCANNED_CHARS_PER_PAGE = 80  # below this a PDF is treated as scanned / image-only
