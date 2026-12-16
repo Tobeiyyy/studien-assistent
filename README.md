@@ -1,0 +1,112 @@
+# Studien-Assistent für Claude und ChatGPT
+
+Ein Lern-Assistent, der in deinem Studienordner lebt:
+
+- **Moodle kommt automatisch:** Folien, Übungen, Ankündigungen, Abgabetermine und Noten landen in einem Ordner pro Fach.
+- **Alles ist durchsuchbar:** Claude findet die Folie zu jedem Thema in Sekunden und verlinkt sie dir.
+- **Prüfungstraining im echten Format:** Claude schaut sich Demo- und Altklausuren an, erkennt, was wahrscheinlich
+  drankommt, fragt dich ab, schreibt Probeklausuren und korrigiert sie (auch Fotos von handschriftlichen Lösungen).
+- **Er merkt sich, wo du stehst:** Fehler, Themen und Fortschritt pro Fach werden gespeichert – du kannst jederzeit
+  aufhören und später nahtlos weitermachen.
+
+## Was du brauchst
+
+- einen Windows-PC
+- ein KI-Abo, **empfohlen um die 20 $ im Monat**:
+  - **Claude Pro** (oder höher) – am besten getestet; mit dem Gratis-Plan von Claude geht es nicht
+  - oder **ChatGPT Plus** (oder höher) – ChatGPT **Gratis** geht auch, reicht zum Ausprobieren, für echte
+    Prüfungsvorbereitung aber eher knapp
+- ca. 20 Minuten für die Einrichtung
+
+Programmieren oder ein Terminal brauchst du nicht. Der Assistent installiert alles Nötige selbst.
+
+## Einrichtung (einmalig)
+
+1. **Claude-App installieren.** Lade die Desktop-App herunter:
+   https://claude.ai/claude-code/desktop-download?platform=win-x64
+   Datei öffnen, installieren, Claude über das Startmenü öffnen und mit deinem Claude-Konto anmelden.
+2. **Zip speichern.** Speichere die Datei `Studien-Assistent.zip`, die du bekommen hast, z.B. in *Downloads*.
+3. **Entpacken.** Rechtsklick auf die Zip-Datei → **Alle extrahieren…** → bei „Dateien werden in diesen Ordner
+   extrahiert“ auf **Durchsuchen…** klicken und den Ort wählen, wo dein Studium liegen soll (z.B. *Dokumente*, oder
+   dein Google-Drive-/OneDrive-Ordner, wenn du auf mehreren Geräten lernen willst) → **Extrahieren**.
+   Danach gibt es dort einen Ordner `Studien-Assistent`. Du kannst ihn umbenennen (z.B. `Studium`), aber nicht
+   in einen anderen Ordner hineinschieben, der schon Dateien von dir enthält.
+4. **Claude Code öffnen.** In der Claude-App oben in der Seitenleiste auf den Tab **Code** klicken.
+5. **Ordner wählen.** Unten beim Eingabefeld: im ersten Auswahlfeld (Umgebung) den obersten Eintrag unter **Local**
+   wählen. Daneben auf die Ordner-Auswahl klicken → **Open folder…** → deinen `Studien-Assistent`-Ordner auswählen.
+   Falls Claude fragt, ob du diesem Ordner vertraust: bestätigen – der Ordner ist ja deiner.
+6. **Los geht’s.** Tippe `/setup` und drück Enter.
+
+Ab hier führt dich Claude Schritt für Schritt durch alles Weitere: Python installieren, bei Moodle anmelden (ganz
+normal im Browser), deine Fächer-Ordner anlegen, Altklausuren einsortieren und alles zum ersten Mal herunterladen.
+Wenn Claude um Erlaubnis fragt („Allow“), sagt er dir vorher, wofür – einfach erlauben.
+
+### Mit ChatGPT statt Claude
+
+In der ChatGPT-Desktop-App (Plus empfohlen, Gratis geht auch):
+
+1. **ChatGPT-App installieren:** im **Microsoft Store** nach „ChatGPT“ suchen, installieren, öffnen und anmelden.
+2. **Zip speichern und entpacken** wie oben (Schritte 2 und 3).
+3. **Ordner öffnen:** in der ChatGPT-App **Add new project** (oder `Strg+O`) → deinen `Studien-Assistent`-Ordner wählen.
+   Wenn die App fragt, ob du dem Projekt vertraust: bestätigen – sonst darf der Assistent seine eigenen Helfer nicht
+   ohne Nachfrage starten.
+4. **Los geht’s:** `$setup` tippen (oder einfach „setup“) und Enter.
+
+Befehle schreibst du in ChatGPT mit `$` statt `/` – also `$klausur KoRe` statt `/klausur KoRe`.
+
+## Benutzung
+
+**Pro Fach eine eigene Session.** Für jedes Fach, das du lernst, in der Claude-App auf **+ New** klicken (oder
+`Strg+N`), wieder deinen Studienordner wählen (Schritt 5) und z.B. `/klausur KoRe` tippen. So bleibt jede
+Unterhaltung bei einem Fach. Dein Fortschritt liegt im Ordner – du kannst jede Session jederzeit schließen und später
+in einer neuen weitermachen.
+
+| Befehl | Wofür |
+|---|---|
+| `/hilfe` | Überblick: nächste Prüfungen und Abgaben, was jetzt sinnvoll ist |
+| `/sync` | Neues von Moodle holen und neue Dateien (z.B. Altklausuren) erfassen |
+| `/klausur <Fach>` | Prüfungstraining im Format der echten Klausur |
+| `/klausur <Fach> analyse` | Welche Themen sicher / wahrscheinlich drankommen |
+| `/klausur <Fach> plan` | Lernplan bis zum Prüfungstermin |
+| `/klausur <Fach> quiz` | Eine Aufgabe nach der anderen, gezielt auf deine Schwächen |
+| `/klausur <Fach> probe` | Neue Probeklausur mit Lösung, danach korrigieren |
+| `/klausur <Fach> auswerten` | Deine Lösung (Text oder Fotos) korrigieren lassen |
+| `/lernzettel <Fach oder Datei>` | Kompakter Lernzettel aus den Folien |
+| `/setup` | Einrichtung ergänzen (neues Semester, Altklausuren nachreichen) |
+
+Ohne Befehl geht auch alles – einfach normal fragen, zum Beispiel:
+
+- „Was ist bis nächste Woche alles fällig?“
+- „Fass mir die Folien von heute in KoRe zusammen.“
+- „Was gibt’s Neues auf Moodle?“
+- „Erklär mir den Deckungsbeitrag.“ / „Wo war die Folie zu TCP?“
+- „Mach mir eine Probeklausur für OOP.“
+
+**Neues kommt von selbst:** Sobald du Claude schreibst und der letzte Abruf älter als 6 Stunden ist, holt er im
+Hintergrund neue Moodle-Unterlagen – auch in Sessions, die du schon länger offen hast. Dein PC muss dafür nicht dauernd laufen.
+
+**Fächer ohne Moodle** (z.B. über GitHub, Teams oder E-Mail) gehen auch: einfach Claude sagen, woher die Unterlagen
+kommen – GitHub-Repos holt er selbst, sonst legst du die Dateien in den Ordner des Fachs.
+
+**Altklausuren:** Woher die kommen, ist je nach Studium und Jahrgang verschieden – meist ein Ordner, der im Jahrgang
+geteilt wird (Google Drive, OneDrive, Discord, WhatsApp). Frag ältere Semester oder deine Jahrgangsgruppe. Dann
+einfach in den Ordner `Altklausuren` kopieren und `/sync` tippen.
+
+## Was wo liegt
+
+- `Semester …/<Fach>/` – deine Moodle-Unterlagen; `Moodle-Infos.md` darin: Ankündigungen, Abgaben, Noten
+- `Altklausuren/` – alte Prüfungen
+- `_assistant/notes/<Fach>/` – alles, was Claude für dich erstellt (Lernzettel, Probeklausuren, Analysen)
+- `_assistant/lernstand/<Fach>.md` – dein Fortschritt und deine typischen Fehler
+- `_assistant/STATUS.md` – Prüfungstermine und Abgaben
+
+## Datenschutz
+
+Dein Moodle-Zugang wird nur auf deinem PC gespeichert (nicht im Studienordner) und nie an Claude gezeigt. Claude liest
+nur die Dateien in diesem Ordner, mit denen er gerade arbeitet.
+
+## Update
+
+Wenn du eine neue Version bekommst: nur die Ordner `.claude\skills` und `_assistant\tools` aus der neuen Zip in
+deinen Studienordner kopieren und ersetzen. Deine Unterlagen und dein Fortschritt bleiben unberührt.
+(`.claude` ist ein versteckter Ordner – im Explorer unter **Ansicht** → Haken bei **Ausgeblendete Elemente**.)

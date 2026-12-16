@@ -1,0 +1,1 @@
+- [Lernvorlieben](lernvorlieben.md) — wie diese Person lernen will (von /setup angelegt, bei Korrekturen ergänzen)

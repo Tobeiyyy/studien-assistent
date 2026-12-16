@@ -1,0 +1,3 @@
+Hier kommen alte Prüfungen (Altklausuren) hinein, z.B. aus einem Ordner, den dein Jahrgang teilt.
+Einfach die Ordner hineinkopieren (entpackt oder als Zip) und danach in Claude /sync tippen.
+Claude ordnet sie den Fächern zu und nutzt sie beim Prüfungstraining.

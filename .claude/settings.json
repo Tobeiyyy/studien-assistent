@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python _assistant/tools/sync.py *)",
+      "Bash(python _assistant/tools/moodle_fetch.py *)",
+      "Bash(python _assistant/tools/folien_auszug.py *)",
+      "Bash(python -m pip install --user *)",
+      "Bash(python --version)",
+      "Bash(git -C * pull)",
+      "PowerShell(git -C * pull)",
+      "PowerShell(python _assistant/tools/sync.py *)",
+      "PowerShell(python _assistant/tools/moodle_fetch.py *)",
+      "PowerShell(python _assistant/tools/folien_auszug.py *)",
+      "PowerShell(python -m pip install --user *)",
+      "PowerShell(python --version)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python \"${CLAUDE_PROJECT_DIR}/_assistant/tools/auto_check.py\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
