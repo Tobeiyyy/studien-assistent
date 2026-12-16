@@ -29,7 +29,9 @@ Programmieren oder ein Terminal brauchst du nicht. Der Assistent installiert all
 1. **Claude-App installieren.** Lade die Desktop-App herunter:
    https://claude.ai/claude-code/desktop-download?platform=win-x64
    Datei öffnen, installieren, Claude über das Startmenü öffnen und mit deinem Claude-Konto anmelden.
-2. **Zip speichern.** Speichere die Datei `Studien-Assistent.zip`, die du bekommen hast, z.B. in *Downloads*.
+2. **Zip speichern.** Lade die neueste `Studien-Assistent.zip` herunter – 
+   https://github.com/Tobeiyyy/studien-assistent/releases/latest/download/Studien-Assistent.zip – oder nimm die Datei,
+   die du bekommen hast. Speichere sie z.B. in *Downloads*.
 3. **Entpacken.** Rechtsklick auf die Zip-Datei → **Alle extrahieren…** → bei „Dateien werden in diesen Ordner
    extrahiert“ auf **Durchsuchen…** klicken und den Ort wählen, wo dein Studium liegen soll (z.B. *Dokumente*, oder
    dein Google-Drive-/OneDrive-Ordner, wenn du auf mehreren Geräten lernen willst) → **Extrahieren**.
@@ -108,10 +110,16 @@ einfach in den Ordner `Altklausuren` kopieren und `/sync` tippen.
 ## Datenschutz
 
 Dein Moodle-Zugang wird nur auf deinem PC gespeichert (nicht im Studienordner) und nie an Claude gezeigt. Claude liest
-nur die Dateien in diesem Ordner, mit denen er gerade arbeitet.
+nur die Dateien in diesem Ordner, mit denen er gerade arbeitet. Updates kommen nur von
+github.com/Tobeiyyy/studien-assistent und werden nie ohne dein Ja installiert.
 
 ## Update
 
-Wenn du eine neue Version bekommst: aus der neuen Zip nur diese Ordner in deinen Studienordner kopieren und ersetzen:
-`.claude\skills` (Claude), `.agents\skills` (ChatGPT), `_assistant\tools` und `_assistant\setup`.
-Deine Unterlagen, dein Fortschritt und deine Einstellungen bleiben unberührt.
+Gibt es eine neue Version, sagt dir Claude einmal Bescheid. Tippe dann `/update` (ChatGPT: `$update`): Claude zeigt,
+was neu ist, und installiert erst nach deinem Ja. Ersetzt werden nur die Dateien des Assistenten selbst – deine
+Unterlagen, dein Fortschritt und deine Einstellungen bleiben, und die alten Dateien werden vorher in
+`_assistant\backup` gesichert. Alle Versionen und Änderungen: https://github.com/Tobeiyyy/studien-assistent/releases
+
+**Du hast den Assistenten schon vor Version 1.0 bekommen (bei dir gibt es noch kein `/update`)?** Einmalig: aus der
+neuen Zip die Ordner `.claude\skills`, `.agents\skills` und `_assistant\tools` in deinen Studienordner kopieren und
+ersetzen, dann eine neue Session öffnen und `/update` tippen. Ab dann geht alles über `/update`.

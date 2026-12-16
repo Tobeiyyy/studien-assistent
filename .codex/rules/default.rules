@@ -8,3 +8,5 @@ prefix_rule(pattern = ["python", ["_assistant/tools/folien_auszug.py", "_assista
             justification = "Study assistant: cut slide pages into a PDF")
 prefix_rule(pattern = ["python", ["_assistant/tools/auto_check.py", "_assistant\\tools\\auto_check.py"]], decision = "allow",
             justification = "Study assistant: start a background Moodle pull when the last one is older than 6 hours")
+prefix_rule(pattern = ["python", ["_assistant/tools/update.py", "_assistant\\tools\\update.py"], "--notes"], decision = "allow",
+            justification = "Study assistant: show what is new in the latest version (read-only, needs internet)")

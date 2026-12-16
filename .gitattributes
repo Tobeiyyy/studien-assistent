@@ -1,2 +1,7 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
+# not part of the release zip
+dev/ export-ignore
+CHANGELOG.md export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore

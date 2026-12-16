@@ -8,6 +8,7 @@
       "Bash(python _assistant/tools/sync.py *)",
       "Bash(python _assistant/tools/moodle_fetch.py *)",
       "Bash(python _assistant/tools/folien_auszug.py *)",
+      "Bash(python _assistant/tools/update.py --notes)",
       "Bash(python -m pip install --user --quiet --disable-pip-version-check pymupdf python-pptx python-docx certifi pypdf)",
       "Bash(python -m pip install --user --quiet --force-reinstall --no-cache-dir lxml)",
       "Bash(python --version)",
@@ -16,6 +17,7 @@
       "PowerShell(python _assistant/tools/sync.py *)",
       "PowerShell(python _assistant/tools/moodle_fetch.py *)",
       "PowerShell(python _assistant/tools/folien_auszug.py *)",
+      "PowerShell(python _assistant/tools/update.py --notes)",
       "PowerShell(python -m pip install --user --quiet --disable-pip-version-check pymupdf python-pptx python-docx certifi pypdf)",
       "PowerShell(python -m pip install --user --quiet --force-reinstall --no-cache-dir lxml)",
       "PowerShell(python --version)"

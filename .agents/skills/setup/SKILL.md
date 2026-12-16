@@ -159,12 +159,14 @@ in `_assistant/memory/MEMORY.md`. Then say in one line what you will do differen
 Tell them it can be changed any time – just say "ab jetzt bitte …".
 
 ## 9. Neues automatisch holen (no question)
-Only if Moodle is connected (step 3). Switch on the background check: it runs `auto_check.py` on every message the
-student sends and starts a Moodle pull when the last one is older than 6 hours. The pack ships without it on purpose –
-before Python is installed, every message would show a hook error. Skip whatever is already there.
-- One line first: "Ich schalte jetzt den automatischen Abruf ein – dafür ändere ich eine Einstellungsdatei in diesem
-  Ordner. Bitte erlauben."
-- `.claude/settings.json` (Claude Code): keep `permissions` as it is and add next to it
+Switch on the background check (also without Moodle – it checks for assistant updates too): it runs `auto_check.py`
+on every message the student sends, starts a Moodle pull when the last one is older than 6 hours, and once a day
+looks for a new version of the assistant. The pack ships without it on purpose – before Python is installed, every
+message would show a hook error. Skip whatever is already there.
+- One line first: "Ich schalte jetzt den automatischen Abruf ein – dafür lege ich eine persönliche Einstellungsdatei
+  in diesem Ordner an. Bitte erlauben."
+- `.claude/settings.local.json` (Claude Code; personal – `/update` never replaces it, unlike `.claude/settings.json`,
+  which you leave as it is): create it, or add next to what is there,
   `"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "pythonw", "args": ["${CLAUDE_PROJECT_DIR}/_assistant/tools/auto_check.py"], "timeout": 10}]}]}`
   Keep this exact form (`command` + `args`, `pythonw`): Claude Code then starts Python directly, with no shell in
   between, so it works the same whether the PC has Git Bash or only PowerShell; `pythonw` never opens a console
@@ -175,7 +177,9 @@ been restarted (step 10 reminds them if Python was just installed).
 
 Tell the student, one short message: "Du musst nichts tun: Immer wenn du mir schreibst und der letzte Moodle-Abruf
 älter als 6 Stunden ist, hole ich im Hintergrund das Neue – egal ob in einer neuen oder einer alten Session. Und mit
-`/sync` jederzeit sofort."
+`/sync` jederzeit sofort. Gibt es eine neue Version von mir, sage ich es dir einmal – `/update` zeigt dann, was neu
+ist, und installiert erst, wenn du ja sagst."
+(Without Moodle, leave out the Moodle part of that message.)
 Only if the student says their PC runs all day anyway, offer the extra 4-hour pull: say it creates a Windows "geplante
 Aufgabe", then run `powershell -ExecutionPolicy Bypass -File "_assistant\tools\auto_fetch.ps1"`.
 
@@ -203,7 +207,7 @@ Also write the same overview to `ANLEITUNG.md` in this folder so they can reread
 - Sag mir einfach, wenn dich etwas stört ("ab jetzt bitte …") – ich merke es mir.
 
 **Befehle – kannst du nutzen, musst du nicht** (table: Befehl | wofür | Beispiel aus ihren Fächern): `/hilfe`, `/sync`,
-`/klausur <Fach>`, `/klausur <Fach> analyse|plan|quiz|probe|auswerten`, `/lernzettel <Fach/Datei>`, `/setup`.
+`/klausur <Fach>`, `/klausur <Fach> analyse|plan|quiz|probe|auswerten`, `/lernzettel <Fach/Datei>`, `/setup`, `/update`.
 Then: "Ohne Befehl geht genauso alles – einfach normal fragen, z.B.:" and 5–6 examples with their subjects:
 'Was ist bis nächste Woche alles fällig?', 'Fass mir die Folien von heute in <Fach> zusammen', 'Was gibt's Neues?',
 'Erklär mir …', 'Wo war die Folie zu …?', 'Mach mir eine Probeklausur für <Fach>'.

@@ -35,6 +35,7 @@ Print this table (keep wording, it's the reference):
 | `/klausur <Fach> plan` | Lernplan bis zum Prüfungstermin | |
 | `/lernzettel <Fach/Datei>` | Klausurfokussierter Lernzettel aus Folien | |
 | `/setup` | Einrichtung wiederholen oder ergänzen (neues Semester, Altklausuren) | |
+| `/update` | Neue Version des Assistenten: zeigen, was neu ist, nach Bestätigung installieren | |
 
 Fill the example column with real short names from the course table in `AGENTS.md`.
 Then one line: *Ohne Befehl geht auch alles – einfach fragen ("erklär mir AVL-Bäume", "wo war die Folie zu Deckungsbeitrag?").*
