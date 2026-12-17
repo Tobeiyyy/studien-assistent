@@ -207,7 +207,7 @@ Also write the same overview to `ANLEITUNG.md` in this folder so they can reread
 - Sag mir einfach, wenn dich etwas stört ("ab jetzt bitte …") – ich merke es mir.
 
 **Befehle – kannst du nutzen, musst du nicht** (table: Befehl | wofür | Beispiel aus ihren Fächern): `/hilfe`, `/sync`,
-`/klausur <Fach>`, `/klausur <Fach> analyse|plan|quiz|probe|auswerten`, `/lernzettel <Fach/Datei>`, `/setup`, `/update`.
+`/klausur <Fach>`, `/klausur <Fach> analyse|plan|quiz|probe|auswerten`, `/lernzettel <Fach/Datei>`, `/praesi <Arbeitsblatt/Thema>`, `/setup`, `/update`.
 Then: "Ohne Befehl geht genauso alles – einfach normal fragen, z.B.:" and 5–6 examples with their subjects:
 'Was ist bis nächste Woche alles fällig?', 'Fass mir die Folien von heute in <Fach> zusammen', 'Was gibt's Neues?',
 'Erklär mir …', 'Wo war die Folie zu …?', 'Mach mir eine Probeklausur für <Fach>'.

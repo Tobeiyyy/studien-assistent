@@ -2,6 +2,24 @@
 
 Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/releases – von dort holt `/update` sie.
 
+## 1.1.0 – 2026-12-17
+
+**Neu: Präsentationen mit `/praesi`.** Aus einem Arbeitsblatt, einer Fallstudie oder einem Datensatz baut der
+Assistent eine PowerPoint-Präsentation zum Vortragen: eine Aussage pro Folie, echte PowerPoint-Diagramme, die du noch
+bearbeiten kannst, Kennzahlen-Karten, KPI-Tabelle, Empfehlungen und Sprechernotizen mit den Formulierungen aus der LV.
+
+- Werte, die aus einem Bild abgelesen sind, werden als „(approx.)“ markiert – nur Zahlen aus Tabellen gelten als exakt.
+- Quellenfolie nach APA 7 und eine Folie zur KI-Dokumentation (Werkzeug, Zeitraum, Verwendung, deine Prompts wörtlich);
+  dort steht „Kontrolle: noch offen“, bis du sagst, dass du den Inhalt geprüft hast.
+- Für Referate auf Wunsch Klick-Animationen und Folienübergänge; Diagramme können sich Kategorie für Kategorie aufbauen,
+  und die Sprechernotizen zeigen, wo geklickt wird.
+- Bilder mit nummerierter Beschriftung („Abb. 1: …“) und Quellenzeile; selbst gezeichnete Diagramme (SVG) zeigen auch
+  in Google Slides und älterem PowerPoint.
+- Zu lange Texte stoppen den Bau mit einer Liste – nichts wird klein gequetscht. Mit PowerPoint am PC schaut sich der
+  Assistent jede Folie als Bild an, bevor du die Datei bekommst.
+- Braucht Node.js; fehlt es, fragt der Assistent, bevor er es installiert. Die Präsentation landet in
+  `_assistant/notes/<Fach>/`, nie in den Fach-Ordnern.
+
 ## 1.0.0 – 2026-12-16
 
 **Neu: Updates mit `/update`.** Gibt es eine neue Version, sagt Claude einmal Bescheid. `/update` zeigt, was neu ist,

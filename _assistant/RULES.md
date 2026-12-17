@@ -122,5 +122,6 @@ _assistant/config.json               Moodle address
 
 Commands (written `/name` in Claude Code, `$name` in ChatGPT/Codex – use the form of the app you run in):
 `/hilfe` (overview + what to do now), `/sync` (pull Moodle + index new material), `/klausur <Kurs>` (exam prep:
-analysis, plan, quiz, mock exam), `/lernzettel <Kurs or file>` (study sheet from slides), `/setup` (redo/extend setup), `/update` (show and
+analysis, plan, quiz, mock exam), `/lernzettel <Kurs or file>` (study sheet from slides), `/praesi <worksheet or topic>` (PowerPoint deck with
+native charts and speaker notes), `/setup` (redo/extend setup), `/update` (show and
 install a new version of the assistant).
