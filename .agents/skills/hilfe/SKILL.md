@@ -34,6 +34,7 @@ Print this table (keep wording, it's the reference):
 | `/klausur <Fach> analyse` | Welche Themen sicher/wahrscheinlich kommen (aktuelle Unterlagen > alte Klausuren) | |
 | `/klausur <Fach> plan` | Lernplan bis zum Prüfungstermin | |
 | `/lernzettel <Fach/Datei>` | Klausurfokussierter Lernzettel aus Folien | |
+| `/praesi <Arbeitsblatt/Thema>` | PowerPoint mit echten Diagrammen und Sprechernotizen (Referat, Fallstudie) | |
 | `/setup` | Einrichtung wiederholen oder ergänzen (neues Semester, Altklausuren) | |
 | `/update` | Neue Version des Assistenten: zeigen, was neu ist, nach Bestätigung installieren | |
 

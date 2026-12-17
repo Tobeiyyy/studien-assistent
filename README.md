@@ -23,6 +23,7 @@ Ein Lern-Assistent, der in deinem Studienordner lebt:
 - ca. 20 Minuten für die Einrichtung
 
 Programmieren oder ein Terminal brauchst du nicht. Der Assistent installiert alles Nötige selbst.
+Für Präsentationen (`/praesi`) ist PowerPoint hilfreich – dann prüft der Assistent jede Folie, bevor du sie bekommst.
 
 ## Einrichtung (einmalig)
 
@@ -79,6 +80,7 @@ im Studienordner öffnen – so bleiben die Fach-Sessions beim Thema.
 | `/klausur <Fach> probe` | Neue Probeklausur mit Lösung, danach korrigieren |
 | `/klausur <Fach> auswerten` | Deine Lösung (Text oder Fotos) korrigieren lassen |
 | `/lernzettel <Fach oder Datei>` | Kompakter Lernzettel aus den Folien |
+| `/praesi <Arbeitsblatt oder Thema>` | PowerPoint-Präsentation mit echten Diagrammen und Sprechernotizen, z.B. für ein Referat |
 | `/setup` | Einrichtung ergänzen (neues Semester, Altklausuren nachreichen) |
 
 Ohne Befehl geht auch alles – einfach normal fragen, zum Beispiel:

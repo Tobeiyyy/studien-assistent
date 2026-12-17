@@ -20,7 +20,13 @@
       "PowerShell(python _assistant/tools/update.py --notes)",
       "PowerShell(python -m pip install --user --quiet --disable-pip-version-check pymupdf python-pptx python-docx certifi pypdf)",
       "PowerShell(python -m pip install --user --quiet --force-reinstall --no-cache-dir lxml)",
-      "PowerShell(python --version)"
+      "PowerShell(python --version)",
+      "Bash(node .claude/skills/praesi/scripts/build_deck.js *)",
+      "Bash(python .claude/skills/praesi/scripts/extract_images.py *)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/praesi/scripts/render.ps1 *)",
+      "PowerShell(node .claude/skills/praesi/scripts/build_deck.js *)",
+      "PowerShell(python .claude/skills/praesi/scripts/extract_images.py *)",
+      "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/praesi/scripts/render.ps1 *)"
     ]
   }
 }
