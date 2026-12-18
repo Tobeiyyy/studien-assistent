@@ -509,6 +509,17 @@ function finishSlide(xml, plan) {
     const bad = xml.match(/<a:srgbClr val="((?![0-9A-Fa-f]{6}")[^"]*)"/);
     if (bad) { console.error(`${name}: colour "${bad[1]}" is not hex – a scheme colour went into a hex-only option`); process.exit(1); }
     if (xml.includes('<c:crossesAt val="autoZero"/>')) zip.file(name, xml.replaceAll('<c:crossesAt val="autoZero"/>', '<c:crosses val="autoZero"/>'));
+    // Speaker notes: pptxgenjs gives the notes placeholders no size and idx values that do not match its notes master, so
+    // PowerPoint shows an empty notes pane and presenter view. Give them a real size, and one paragraph per line.
+    if (/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(name)) {
+      const xfrm = (x, y, w, h) => `<p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm></p:spPr>`;
+      const fixed = xml
+        .replace(/(<p:ph type="sldImg"[^>]*\/><\/p:nvPr><\/p:nvSpPr>)<p:spPr\/>/, (_, a) => a + xfrm(685800, 914400, 5486400, 3086100))
+        .replace(/(<p:ph type="body"[^>]*\/><\/p:nvPr><\/p:nvSpPr>)<p:spPr\/>/, (_, a) => a + xfrm(685800, 4343400, 5486400, 6934200))
+        .replace(/<a:t>([^<]*)<\/a:t>/g, (m, t) => !t.includes("\n") ? m
+          : `<a:t>${t.split("\n").join('</a:t></a:r></a:p><a:p><a:r><a:rPr lang="de-DE" dirty="0"/><a:t>')}</a:t>`);
+      zip.file(name, fixed);
+    }
   }
   let clicks = 0;
   for (let i = 0; i < slidePlan.length; i++) {

@@ -2,6 +2,12 @@
 
 Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/releases – von dort holt `/update` sie.
 
+## 1.1.1 – 2026-12-18
+
+**Behoben: Sprechernotizen in `/praesi`-Präsentationen waren unsichtbar.** Die Notizen standen in der Datei, aber das
+Notizfeld hatte die Größe 0 × 0 – in PowerPoint blieben Notizansicht und Referentenansicht leer. Jetzt hat das Feld
+eine echte Größe, und jede Zeile ist ein eigener Absatz. Präsentationen, die du schon gebaut hast: einfach neu bauen.
+
 ## 1.1.0 – 2026-12-17
 
 **Neu: Präsentationen mit `/praesi`.** Aus einem Arbeitsblatt, einer Fallstudie oder einem Datensatz baut der
