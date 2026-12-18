@@ -2,6 +2,24 @@
 
 Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/releases – von dort holt `/update` sie.
 
+## 1.3.0 – 2026-12-18
+
+**Neu in `/praesi`: Zeichnungen statt Aufzählungen.** Wenn eine Präsentation einen Ablauf erklärt (einen Algorithmus,
+einen Prozess, wie eine Zahl zustande kommt), zeichnet der Assistent ihn jetzt. Alles besteht aus echten
+PowerPoint-Formen: Du kannst jede Linie und jeden Punkt verschieben, umfärben oder löschen.
+
+- Neuer Folientyp `flow`: 2–4 Karten nebeneinander mit Pfeilen, in jeder eine kleine Zeichnung und ein, zwei Sätze
+  darunter. Als Zeichnung gibt es einen kleinen Graphen (Punkte und Verbindungen, alt gestrichelt, neu farbig, mit
+  Beschriftung wie „Länge 8,79“), eine große Zahl oder einen Würfel für „Zufall“.
+- Die Folie mit gezeichneten Touren (`tours`) kann jetzt eine große Zeichnung links und Stichpunkte rechts zeigen,
+  auf Wunsch mit einer großen Kennzahl darunter.
+- Die Titelfolie kann die eigenen Daten als helle Linienzeichnung neben dem Titel tragen.
+- Gezeichnet wird nur aus echten Daten oder aus einem kleinen Beispiel, das der Assistent selbst durchrechnet und
+  prüft – keine ausgedachten Grafiken und keine reine Deko.
+
+Entstanden ist das aus einer echten Gruppenpräsentation zu Tourenplanung (TSP). Dort hatten wir die Zeichnungen erst
+von Hand gebaut, und sie kamen gut an. Jetzt kann der Skill sie selbst erstellen.
+
 ## 1.2.0 – 2026-12-18
 
 **`/praesi` ist zurück auf der ersten Fassung, weil die Erweiterungen aus 1.1.0 schlechter waren.** In 1.1.0 kamen

@@ -56,6 +56,11 @@ Typical flow for a case, adapted to the material (6–9 slides, about 1.5 min ea
 6. `steps`: 2–4 recommendations
 7. `closing`: "Questions?" plus a one-line summary
 
+When the talk explains a procedure (an algorithm, a process, how a number comes about), draw it instead of listing
+it: a `flow` slide (2–4 cards with arrows, a small drawing in each) or `tours` with a side list. Draw from the case's
+real data or from a tiny example you calculate yourself, and check it, so every number on the drawing is true. The
+title slide may carry the deck's own data as line art (`graph`). No clip art, no decoration without content.
+
 Slide titles state the message ("Slower pages, fewer purchases"), not the topic ("Scatter plot").
 Calculate what the worksheet asks for (growth %, shares, ROI, totals) and check the arithmetic once more.
 A worked number on a slide beats an adjective.

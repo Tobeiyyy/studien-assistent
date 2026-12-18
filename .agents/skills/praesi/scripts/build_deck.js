@@ -88,6 +88,42 @@ const axisFont = { catAxisLabelColor: H.dk1, valAxisLabelColor: H.dk1, catAxisLa
   legendFontFace: "+mn-lt", legendFontSize: 13, legendColor: H.dk1, titleFontSize: 14, titleColor: H.dk1 };
 const palette = [H.accent1, H.accent2, H.accent3, H.accent4, H.accent5, H.accent6];
 
+// ---------- drawn graphs: nodes plus a closed tour or single edges, as native shapes the student can still edit
+// g: { points: {id: [x, y]} (y up), tour: [id, ...] (closed) | edges: [[a, b], ...], marked: [[a, b, "new"|"removed"]],
+//      start: id | markStart: true (first tour node), startLabel: true, labels: true, thin: true }
+function drawGraph(s, g, box, o = {}) {
+  const pts = g.points, ids = Object.keys(pts), xs = ids.map((i) => pts[i][0]), ys = ids.map((i) => pts[i][1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const sc = Math.min(box.w / (maxX - minX || 1), box.h / (maxY - minY || 1));
+  const ox = box.x + (box.w - (maxX - minX) * sc) / 2, oy = box.y + (box.h - (maxY - minY) * sc) / 2;
+  const P = (id) => ({ x: ox + (pts[id][0] - minX) * sc, y: oy + (maxY - pts[id][1]) * sc });
+  const key = (a, b) => [String(a), String(b)].sort().join("|");
+  const marked = new Map((g.marked || []).map((e) => [key(e[0], e[1]), e[2] || "new"]));
+  const line = (a, b, opt) => {
+    const A = P(a), B = P(b), dx = B.x - A.x, dy = B.y - A.y;
+    s.addShape(pres.shapes.LINE, { x: Math.min(A.x, B.x), y: Math.min(A.y, B.y), w: Math.abs(dx) || 0.001, h: Math.abs(dy) || 0.001,
+      flipV: dx * dy < 0, line: opt });
+  };
+  const t = g.tour || [], many = ids.length > 30;
+  const edges = t.length ? t.map((a, i) => [a, t[(i + 1) % t.length]]) : (g.edges || []);
+  for (const [a, b] of edges) {
+    const m = marked.get(key(a, b));
+    line(a, b, m ? { color: H.accent3, width: 4 } : { color: o.lineColor || H.accent4, width: o.width || (g.thin || many ? 1.25 : 2.5) });
+  }
+  for (const e of g.marked || []) if ((e[2] || "new") === "removed") line(e[0], e[1], { color: H.accent3, width: 3, dashType: "dash" });
+  const start = g.start !== undefined ? String(g.start) : g.markStart && t.length ? String(t[0]) : null;
+  const r = g.labels ? 0.32 : o.dot || (g.thin || many ? 0.09 : 0.15);
+  for (const id of ids.filter((i) => i !== start).concat(start && pts[start] ? [start] : [])) { // start node on top
+    const c = P(id), isStart = id === start, rr = isStart ? Math.max(r * 1.8, 0.17) : r, col = isStart ? H.accent3 : (o.dotColor || H.dk2);
+    s.addShape(pres.shapes.OVAL, { x: c.x - rr / 2, y: c.y - rr / 2, w: rr, h: rr, fill: { color: col }, line: { color: col } });
+    if (g.labels) s.addText(String(id), tb({ x: c.x - r / 2, y: c.y - r / 2, w: r, h: r, fontSize: 13, bold: true,
+      color: C.background1, align: "center", valign: "middle" }));
+    if (isStart && g.startLabel) s.addText(String(id), tb({ x: c.x + rr / 2 + 0.04, y: c.y - rr / 2 - 0.34, w: 0.6, h: 0.32,
+      fontSize: 16, bold: true, color: C.accent3, objectName: "start label" }));
+  }
+}
+const ARROW = pres.shapes.RIGHT_ARROW || "rightArrow";
+
 function addChart(s, ch, x, y, w, h) {
   const kind = (ch.kind || "bar").toLowerCase();
   const base = Object.assign({ x, y, w, h, showTitle: !!ch.title, title: ch.title || "", objectName: (ch.title || kind) + " chart" }, axisFont);
@@ -129,11 +165,12 @@ for (const sl of spec.slides) {
   if (sl.section && sl.section !== currentSection) { pres.addSection({ title: sl.section }); currentSection = sl.section; }
   const dark = sl.type === "title" || sl.type === "closing";
   const s = pres.addSlide(Object.assign({ masterName: dark ? "DARK" : "CONTENT" }, currentSection ? { sectionTitle: currentSection } : {}));
-  s.addText(sl.title, { placeholder: "title" });
+  s.addText(sl.title, Object.assign({ placeholder: "title" }, dark && sl.graph ? { w: 8.4 } : {})); // room for the drawing
 
   switch (sl.type) {
-    case "title": case "closing":
-      if (sl.subtitle) s.addText(sl.subtitle, { placeholder: "body" });
+    case "title": case "closing": // optional "graph": the deck's own data as light line art on the right
+      if (sl.subtitle) s.addText(sl.subtitle, Object.assign({ placeholder: "body" }, sl.graph ? { w: 8.4 } : {}));
+      if (sl.graph) drawGraph(s, sl.graph, { x: 9.55, y: 1.9, w: 3.2, h: 3.7 }, { lineColor: H.accent2, dotColor: "FFFFFF", width: 1.5, dot: 0.1 });
       break;
 
     case "points": { // 2-3 numbered cards on the left, optional bullet list on the right
@@ -216,42 +253,58 @@ for (const sl of spec.slides) {
     }
 
     case "tours": { // 1-2 panels, each a node set with a closed tour drawn as native shapes; optional marked edges
-      const panels = sl.panels || [], nP = panels.length, pw = (12.1 - (nP - 1) * 0.4) / nP;
+      const panels = sl.panels || [], nP = panels.length, side = sl.side && nP === 1;
+      const pw = side ? 7.0 : (12.1 - (nP - 1) * 0.4) / nP;
       panels.forEach((p, k) => {
         const px = 0.6 + k * (pw + 0.4), py = 1.45, ph = sl.caption && p.caption ? 4.3 : sl.caption || p.caption ? 4.75 : 5.25;
-        s.addText(p.head, tb({ x: px, y: py, w: pw, h: 0.45, fontSize: 18, bold: true, color: C.text2, objectName: "panel " + (k + 1) + " head" }));
-        const pts = p.points, xs = Object.values(pts).map((v) => v[0]), ys = Object.values(pts).map((v) => v[1]);
-        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-        const box = { x: px + 0.3, y: py + 0.7, w: pw - 0.6, h: ph - 0.9 };
-        const sc = Math.min(box.w / (maxX - minX || 1), box.h / (maxY - minY || 1));
-        const ox = box.x + (box.w - (maxX - minX) * sc) / 2, oy = box.y + (box.h - (maxY - minY) * sc) / 2;
-        const P = (id) => ({ x: ox + (pts[id][0] - minX) * sc, y: oy + (maxY - pts[id][1]) * sc }); // y up
-        const key = (a, b) => [String(a), String(b)].sort().join("|");
-        const marked = new Map((p.marked || []).map((e) => [key(e[0], e[1]), e[2] || "new"]));
-        const line = (a, b, opt) => {
-          const A = P(a), B = P(b), dx = B.x - A.x, dy = B.y - A.y;
-          s.addShape(pres.shapes.LINE, { x: Math.min(A.x, B.x), y: Math.min(A.y, B.y), w: Math.abs(dx) || 0.001, h: Math.abs(dy) || 0.001,
-            flipV: dx * dy < 0, line: opt });
-        };
-        const t = p.tour || [];
-        for (let i = 0; i < t.length; i++) {
-          const a = t[i], b = t[(i + 1) % t.length], m = marked.get(key(a, b));
-          line(a, b, m ? { color: H.accent3, width: 4 } : { color: H.accent4, width: p.thin ? 1.25 : 2.5 });
-        }
-        for (const e of p.marked || []) if ((e[2] || "new") === "removed")
-          line(e[0], e[1], { color: H.accent3, width: 3, dashType: "dash" });
-        const r = p.labels ? 0.32 : 0.09;
-        for (const id of Object.keys(pts)) {
-          const c = P(id), start = String(id) === String(t[0]) && p.markStart;
-          const rr = start ? Math.max(r, 0.17) : r;
-          s.addShape(pres.shapes.OVAL, { x: c.x - rr / 2, y: c.y - rr / 2, w: rr, h: rr,
-            fill: { color: start ? H.accent3 : H.dk2 }, line: { color: start ? H.accent3 : H.dk2 } });
-          if (p.labels) s.addText(String(id), tb({ x: c.x - r / 2, y: c.y - r / 2, w: r, h: r, fontSize: 13, bold: true,
-            color: C.background1, align: "center", valign: "middle" }));
-        }
-        if (p.caption) s.addText(p.caption, tb({ x: px, y: py + ph + 0.05, w: pw, h: 0.6, fontSize: 14, italic: true, color: C.text2, align: "center" }));
+        if (side) card(s, px, py, pw, ph + (p.caption ? 0.7 : 0), "panel card");
+        const inset = side ? 0.3 : 0;
+        if (p.head) s.addText(p.head, tb({ x: px + inset, y: py + inset * 0.5, w: pw - 2 * inset, h: 0.45, fontSize: 18, bold: true,
+          color: C.text2, objectName: "panel " + (k + 1) + " head" }));
+        drawGraph(s, p, { x: px + 0.3 + inset, y: py + (p.head ? 0.7 : 0.35), w: pw - 0.6 - 2 * inset, h: ph - (p.head ? 0.9 : 0.6) });
+        if (p.caption) s.addText(p.caption, tb({ x: px + inset, y: py + ph + 0.05, w: pw - 2 * inset, h: 0.6, fontSize: 14, italic: true,
+          color: C.text2, align: "center" }));
       });
+      if (side) {
+        const st = sl.side.stat, x = 8.0, w = 4.7;
+        s.addText(sl.side.head, tb({ x, y: 1.5, w, h: 0.5, fontSize: 18, bold: true, color: C.text2 }));
+        s.addText(sl.side.bullets.map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })),
+          tb({ x, y: 2.1, w, h: st ? 2.5 : 4.4, fontSize: 16, color: C.text1, paraSpaceAfter: 8 }));
+        if (st) stat(s, x, 4.85, w, st, "side stat");
+      }
       if (sl.caption) s.addText(sl.caption, tb({ x: 0.6, y: panels.some((p) => p.caption) ? 6.4 : 6.3, w: 12.1, h: 0.5, fontSize: 15, italic: true, color: C.text2, align: "center" }));
+      break;
+    }
+
+    case "flow": { // 2-4 cards side by side with arrows: a small drawing (graph, big value or dice) on top, text below
+      const ps = sl.panels || [], n = ps.length, gap = 0.41, w = (12.1 - (n - 1) * gap) / n;
+      if (n < 2 || n > 4) { console.error(`flow slide "${sl.title}" needs 2-4 panels`); process.exit(2); }
+      ps.forEach((p, k) => {
+        const x = 0.6 + k * (w + gap), numbered = sl.numbered !== false;
+        card(s, x, 1.5, w, 5.2, "flow card " + (k + 1));
+        if (numbered) numCircle(s, x + 0.25, 1.7, k + 1);
+        const hx = numbered ? x + 1.0 : x + 0.25;
+        s.addText(p.head, tb({ x: hx, y: 1.7, w: x + w - 0.15 - hx, h: 0.6, fontSize: n > 3 ? 17 : 20, bold: true, color: C.text2,
+          valign: "middle", align: numbered ? "left" : "center", objectName: "flow head " + (k + 1) }));
+        const v = p.visual || {}, vb = { x: x + 0.25, y: 2.55, w: w - 0.5, h: 2.45 };
+        if (v.graph) {
+          s.addShape(pres.shapes.RECTANGLE, { x: vb.x, y: vb.y, w: vb.w, h: vb.h, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" } });
+          drawGraph(s, v.graph, { x: vb.x + 0.25, y: vb.y + 0.22, w: vb.w - 0.5, h: vb.h - (v.label ? 0.6 : 0.44) }, { dot: v.graph.dot });
+        } else if (v.value !== undefined) {
+          s.addText(String(v.value), tb({ x: vb.x, y: vb.y, w: vb.w, h: vb.h - 0.35, fontSize: v.size || 60, bold: true,
+            fontFace: THEME.headFontFace, color: v.muted ? C.text2 : C.accent3, align: "center", valign: "middle" }));
+        } else if (v.icon === "dice") {
+          const d = Math.min(1.15, vb.w * 0.5), dx = vb.x + (vb.w - d) / 2, dy = vb.y + (vb.h - 0.35 - d) / 2;
+          s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: dx, y: dy, w: d, h: d, rectRadius: 0.18, fill: { color: H.dk2 }, line: { color: H.dk2 } });
+          for (const [a, b] of [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]])
+            s.addShape(pres.shapes.OVAL, { x: dx + a * d - d * 0.085, y: dy + b * d - d * 0.085, w: d * 0.17, h: d * 0.17, fill: { color: "FFFFFF" }, line: { color: "FFFFFF" } });
+        }
+        if (v.label) s.addText(v.label, tb({ x: vb.x + 0.1, y: vb.y + vb.h - 0.34, w: vb.w - 0.2, h: 0.3, fontSize: v.graph ? 12 : 14,
+          color: v.graph ? C.accent6 : C.text1, align: v.graph ? "right" : "center" }));
+        if (p.text) s.addText(p.text, tb({ x: x + 0.25, y: 5.15, w: w - 0.5, h: 1.45, fontSize: n > 3 ? 14 : 15, color: C.text1 }));
+        if (k < n - 1 && sl.arrows !== false) s.addShape(ARROW, { x: x + w + (gap - 0.3) / 2, y: 3.6, w: 0.3, h: 0.36,
+          fill: { color: H.accent3 }, line: { color: H.accent3 }, objectName: "arrow " + (k + 1) });
+      });
       break;
     }
 
