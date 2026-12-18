@@ -8,7 +8,7 @@ argument-hint: <worksheet/file | topic> [Student N / role]
 
 The goal is a deck the student can present in class right away: one message per slide, the numbers they need to say
 out loud, real PowerPoint charts they can still edit, and speaker notes that use the course's own phrases.
-The reference result is `examples/bergsport.json` (an English role-play case: 9 slides plus sources and AI slide).
+The reference result is `examples/bergsport.json` (an English role-play case: 9 slides).
 
 `<skill>` below is this skill's folder: `.claude/skills/praesi` in Claude Code, `.agents/skills/praesi` in
 ChatGPT/Codex. Commands are run from the study folder.
@@ -23,7 +23,6 @@ ChatGPT/Codex. Commands are run from the study folder.
   `npm install --prefix "$LOCALAPPDATA/StudyAssistant/praesi-node" pptxgenjs@3.12.0`
 - **PowerPoint** (desktop Office) is used to check the slides in step 5. Without it the deck is still built – say so
   and ask the student to open it once and look through it.
-- **Microsoft Edge** is only needed for SVG pictures (it makes the PNG fallback); it is part of Windows.
 
 ## 1. Find the source and the student's role
 
@@ -56,34 +55,18 @@ Typical flow for a case, adapted to the material (6–9 slides, about 1.5 min ea
 5. `stats`: investment, ROI or overall result in big numbers, and what data is still missing
 6. `steps`: 2–4 recommendations
 7. `closing`: "Questions?" plus a one-line summary
-8. appendix, after the closing slide: `sources` (APA) when the material names sources, and always an `ai` slide
-   (tool, period, use, the student's own prompts quoted verbatim). Set `reviewedBy` only once they say they checked
-   the content.
 
 Slide titles state the message ("Slower pages, fewer purchases"), not the topic ("Scatter plot").
 Calculate what the worksheet asks for (growth %, shares, ROI, totals) and check the arithmetic once more.
 A worked number on a slide beats an adjective.
 
-Pictures only where the picture is the point, never as decoration: an `image` slide for an original figure from the
-material that cannot be rebuilt as a chart (a model, a screenshot, a photo the case is about), or for a diagram you
-draw as SVG when a flow or structure explains better than cards (process, architecture, before/after). A chart with
-numbers is always rebuilt as a native `chart`. A drawn SVG counts as AI output: list it under `use` on the `ai` slide.
-Pictures from the internet only with a clear licence, and never download photos of real people.
-A chart or picture whose content comes from a source gets `source` (formats in `references/spec.md`), and the full
-entry goes on the `sources` slide. Never invent a source detail you have not seen.
-
 ## 4. Write the spec and build
 
 - Write `<scratch>/deck/spec.json` following `<skill>/references/spec.md`. Copying `<skill>/examples/bergsport.json`
   and replacing the content is the fastest route.
-- Set `"lang"` to the deck's language. Set `"clicks": true` when the student will present it themselves with a
-  clicker ("Referat", "vortragen", "Klicker"); a deck only handed in stays without clicks.
-- With clicks on, decide per chart: `"build": true` when they tell the numbers one after another (a time series with
-  a turning point, a before/after); not for a chart with one message, and never on doughnut, pie or scatter.
 - Pick a palette that fits the topic, not default blue: outdoor → forest/orange, finance → navy/gold,
   health → teal. `dk2` is the dark background and the titles, `accent3` the highlight.
 - Build: `node <skill>/scripts/build_deck.js "<scratch>/deck/spec.json" "<scratch>/deck/deck.pptx"`
-  If it stops with a list of texts that are too long, shorten them in the spec (move detail into the notes) and rebuild.
   If it says pptxgenjs is missing, install it (step 0) and build again.
 
 ## 5. Look at every slide
@@ -114,8 +97,6 @@ No PowerPoint on this PC → skip this step and say so in the hand-over.
   - which numbers are estimates
   - the 2–3 numbers they must be able to say without looking
   - "speaker notes contain the phrases from slide N"
-  - with clicks on: which slides build up by click, so they know where to click
-  - that the AI slide says "Kontrolle: noch offen" until they tell you they have checked the content
 
 ## Changing an existing deck
 
