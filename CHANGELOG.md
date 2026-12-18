@@ -2,6 +2,29 @@
 
 Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/releases – von dort holt `/update` sie.
 
+## 1.2.0 – 2026-12-18
+
+**`/praesi` ist zurück auf der ersten Fassung, weil die Erweiterungen aus 1.1.0 schlechter waren.** In 1.1.0 kamen
+Funktionen aus dem Präsentations-Skill eines Kollegen dazu. Beim ersten echten Einsatz (eine bewertete
+Gruppenpräsentation) haben wir die alte und die neue Fassung Folie für Folie verglichen. Die alte war klar besser:
+weniger Pflichtfolien, mehr Platz für den Inhalt, Grafiken, die du in PowerPoint noch bearbeiten kannst. Die neue hatte
+außerdem einen Fehler, durch den die Sprechernotizen unsichtbar waren (siehe unten). Deshalb nehmen wir 1.1.0 zurück.
+
+Wieder entfernt:
+- die Quellenfolie (APA) und die KI-Dokumentationsfolie im Anhang
+- Klick-Animationen, Folienübergänge und Diagramme, die sich Balken für Balken aufbauen
+- die Bild-Folie mit „Abb. N“ und Pflicht-Quelle, Quellenzeilen unter Diagrammen
+- den Abbruch des Baus bei zu langen Texten (ob Text passt, sieht Claude weiterhin auf den gerenderten Folien)
+- Kopfzeilen und „[Klick N]“-Marken in den Sprechernotizen
+
+Behoben: Sprechernotizen waren in PowerPoint unsichtbar. Der Text stand in der Datei, aber das Notizfeld hatte die
+Größe 0 × 0, so dass Notizansicht und Referentenansicht leer blieben. Das betraf auch schon die Fassung vor 1.1.0, der
+Fehler kommt aus der verwendeten Bibliothek. Jetzt hat das Feld eine echte Größe.
+
+Wenn du mit 1.1.0 schon eine Präsentation gebaut hast: Die fertige .pptx bleibt, wie sie ist. Ihre `.spec.json` lässt
+sich nur noch bauen, wenn du die Folien vom Typ `sources`, `ai` und `image` herausnimmst. Felder wie `clicks`,
+`build` oder `source` werden einfach ignoriert.
+
 ## 1.1.0 – 2026-12-17
 
 **Neu: Präsentationen mit `/praesi`.** Aus einem Arbeitsblatt, einer Fallstudie oder einem Datensatz baut der
