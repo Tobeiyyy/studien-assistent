@@ -516,8 +516,8 @@ function finishSlide(xml, plan) {
       const fixed = xml
         .replace(/(<p:ph type="sldImg"[^>]*\/><\/p:nvPr><\/p:nvSpPr>)<p:spPr\/>/, (_, a) => a + xfrm(685800, 914400, 5486400, 3086100))
         .replace(/(<p:ph type="body"[^>]*\/><\/p:nvPr><\/p:nvSpPr>)<p:spPr\/>/, (_, a) => a + xfrm(685800, 4343400, 5486400, 6934200))
-        .replace(/<a:t>([^<]*)<\/a:t>/g, (m, t) => !t.includes("\n") ? m
-          : `<a:t>${t.split("\n").join('</a:t></a:r></a:p><a:p><a:r><a:rPr lang="de-DE" dirty="0"/><a:t>')}</a:t>`);
+        .replace(/<a:t>([^<]*)<\/a:t>/g, (m, t) => !/[\r\n]/.test(t) ? m // pptxgenjs writes "\r\n"
+          : `<a:t>${t.replace(/\r?\n$/, "").split(/\r?\n/).join('</a:t></a:r></a:p><a:p><a:r><a:rPr lang="de-DE" dirty="0"/><a:t>')}</a:t>`);
       zip.file(name, fixed);
     }
   }
