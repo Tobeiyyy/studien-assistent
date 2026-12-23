@@ -146,3 +146,7 @@ https://github.com/Tobeiyyy/studien-assistent/releases
 **Did you get the assistant before version 1.0 (you have no `/update` yet)?** Do this once: copy the folders
 `.claude\skills`, `.agents\skills` and `_assistant\tools` from the new zip into your study folder and replace the old
 ones. Then open a new session and type `/update`. From then on everything goes through `/update`.
+
+## License
+
+MIT (see `LICENSE`): you may use, change and share the assistant freely.

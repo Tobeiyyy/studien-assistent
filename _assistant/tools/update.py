@@ -8,7 +8,7 @@ What an update replaces (the pack's own files):
     .claude/skills/<skill>/, .agents/skills/<skill>/   per skill folder that the new version contains
     _assistant/tools/, _assistant/setup/                file by file (files you added there stay)
     .claude/settings.json, .codex/rules/default.rules, _assistant/RULES.md, _assistant/VERSION, README.md,
-    README.en.md, CLAUDE.md
+    README.en.md, CLAUDE.md, LICENSE
     AGENTS.md                                           only while the assistant is not set up yet
 What it never touches: AGENTS.md after setup, .claude/settings.local.json, .codex/hooks.json, _assistant/config.json,
 memory, lernstand, notes, STATUS.md, the index, and every course folder. Before replacing anything it saves the old
@@ -40,7 +40,7 @@ CACHE = paths.LOCAL / "update.json"
 SKILL_DIRS = (".claude/skills/", ".agents/skills/")
 FILE_DIRS = ("_assistant/tools/", "_assistant/setup/")
 PACK_FILES = {".claude/settings.json", ".codex/rules/default.rules", "_assistant/RULES.md", "_assistant/VERSION",
-              "README.md", "README.en.md", "CLAUDE.md"}
+              "README.md", "README.en.md", "CLAUDE.md", "LICENSE"}
 BOOTSTRAP_MARK = "noch nicht eingerichtet"   # in the bootstrap AGENTS.md shipped with the pack
 HOOK = {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "pythonw",
                                          "args": ["${CLAUDE_PROJECT_DIR}/_assistant/tools/auto_check.py"],

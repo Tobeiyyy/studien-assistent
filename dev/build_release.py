@@ -26,7 +26,7 @@ def main():
     blob = git("archive", "--format=zip", f"--prefix={PREFIX}", "HEAD")
     z = zipfile.ZipFile(io.BytesIO(blob))
     names = z.namelist()
-    must = ["AGENTS.md", "CLAUDE.md", "README.md", "_assistant/VERSION", "_assistant/RULES.md",
+    must = ["AGENTS.md", "CLAUDE.md", "README.md", "LICENSE", "_assistant/VERSION", "_assistant/RULES.md",
             "_assistant/tools/update.py", ".claude/skills/update/SKILL.md", ".agents/skills/update/SKILL.md"]
     missing = [m for m in must if PREFIX + m not in names]
     banned = [n for n in names if n[len(PREFIX):].startswith(("dev/", "CHANGELOG.md", ".git"))]

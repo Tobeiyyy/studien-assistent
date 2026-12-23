@@ -138,3 +138,7 @@ Unterlagen, dein Fortschritt und deine Einstellungen bleiben, und die alten Date
 **Du hast den Assistenten schon vor Version 1.0 bekommen (bei dir gibt es noch kein `/update`)?** Einmalig: aus der
 neuen Zip die Ordner `.claude\skills`, `.agents\skills` und `_assistant\tools` in deinen Studienordner kopieren und
 ersetzen, dann eine neue Session öffnen und `/update` tippen. Ab dann geht alles über `/update`.
+
+## Lizenz
+
+MIT (Datei `LICENSE`): Du darfst den Assistenten frei nutzen, ändern und weitergeben.
