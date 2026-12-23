@@ -2,7 +2,7 @@
 
 Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/releases – von dort holt `/update` sie.
 
-## 1.4.0 – noch nicht veröffentlicht
+## 1.4.0 – 2026-12-23
 
 **Neu: der Assistent auf Englisch, und am Mac als Beta.** Dazu Korrekturen aus einem kompletten Test mit einer frischen Kopie.
 
