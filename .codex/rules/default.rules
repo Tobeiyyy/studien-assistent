@@ -1,18 +1,18 @@
 # Study assistant: the pack's own scripts run without asking (outside the sandbox,
 # because they need internet and write to %APPDATA%). Everything else keeps Codex's normal approval.
-prefix_rule(pattern = ["python", ["_assistant/tools/sync.py", "_assistant\\tools\\sync.py"]], decision = "allow",
+prefix_rule(pattern = [["python", "python3"], ["_assistant/tools/sync.py", "_assistant\\tools\\sync.py"]], decision = "allow",
             justification = "Study assistant: text index of the study folder")
-prefix_rule(pattern = ["python", ["_assistant/tools/moodle_fetch.py", "_assistant\\tools\\moodle_fetch.py"]], decision = "allow",
+prefix_rule(pattern = [["python", "python3"], ["_assistant/tools/moodle_fetch.py", "_assistant\\tools\\moodle_fetch.py"]], decision = "allow",
             justification = "Study assistant: Moodle login and download (needs internet)")
-prefix_rule(pattern = ["python", ["_assistant/tools/folien_auszug.py", "_assistant\\tools\\folien_auszug.py"]], decision = "allow",
+prefix_rule(pattern = [["python", "python3"], ["_assistant/tools/folien_auszug.py", "_assistant\\tools\\folien_auszug.py"]], decision = "allow",
             justification = "Study assistant: cut slide pages into a PDF")
-prefix_rule(pattern = ["python", ["_assistant/tools/auto_check.py", "_assistant\\tools\\auto_check.py"]], decision = "allow",
+prefix_rule(pattern = [["python", "python3"], ["_assistant/tools/auto_check.py", "_assistant\\tools\\auto_check.py"]], decision = "allow",
             justification = "Study assistant: start a background Moodle pull when the last one is older than 6 hours")
-prefix_rule(pattern = ["python", ["_assistant/tools/update.py", "_assistant\\tools\\update.py"], "--notes"], decision = "allow",
+prefix_rule(pattern = [["python", "python3"], ["_assistant/tools/update.py", "_assistant\\tools\\update.py"], "--notes"], decision = "allow",
             justification = "Study assistant: show what is new in the latest version (read-only, needs internet)")
 prefix_rule(pattern = ["node", [".agents/skills/praesi/scripts/build_deck.js", ".agents\\skills\\praesi\\scripts\\build_deck.js"]], decision = "allow",
             justification = "Study assistant: build a .pptx from a slide spec (/praesi)")
-prefix_rule(pattern = ["python", [".agents/skills/praesi/scripts/extract_images.py", ".agents\\skills\\praesi\\scripts\\extract_images.py"]], decision = "allow",
+prefix_rule(pattern = [["python", "python3"], [".agents/skills/praesi/scripts/extract_images.py", ".agents\\skills\\praesi\\scripts\\extract_images.py"]], decision = "allow",
             justification = "Study assistant: pull the pictures out of a worksheet (/praesi)")
 prefix_rule(pattern = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", [".agents/skills/praesi/scripts/render.ps1", ".agents\\skills\\praesi\\scripts\\render.ps1"]], decision = "allow",
             justification = "Study assistant: export the slides as PNG through PowerPoint to check them (/praesi)")

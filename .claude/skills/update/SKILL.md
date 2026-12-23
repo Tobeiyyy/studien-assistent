@@ -1,12 +1,13 @@
 ---
 name: update
-description: Show what is new in the study assistant and install the newest version from GitHub after the student confirms – only the pack's own files change, never their material, progress, notes or personal setup. Use when the student types /update or $update, asks for an update or "was ist neu", or when the hook reported "Update verfügbar".
+description: Show what is new in the study assistant and install the newest version from GitHub after the student confirms – only the pack's own files change, never their material, progress, notes or personal setup. Use when the student types /update, asks for an update or "was ist neu", or when the hook reported "Update verfügbar".
 ---
 
 # /update – neue Version holen
 
-Reply in the student's language. Commands are `/name` in Claude Code and `$name` in ChatGPT – use the form of the app
-you run in. Short messages; the student never types in a terminal.
+Reply in the student's language. Commands are `/name` in Claude Code; in ChatGPT the student just writes the name without a sign
+("setup", "klausur KoRe") or picks it with `@` – use the
+form of the app you run in. On a Mac `python` is `python3`. Short messages; the student never types in a terminal.
 
 ## 1. Was ist neu? (read-only)
 Run `python _assistant/tools/update.py --notes`.

@@ -29,7 +29,8 @@ def main(src, out):
                 print(f"{p}\tslide {num}")
     else:
         doc = z.read("word/document.xml").decode("utf8", "replace")
-        rels = z.read("word/_rels/document.xml.rels").decode("utf8", "replace")
+        rels = "word/_rels/document.xml.rels"
+        rels = z.read(rels).decode("utf8", "replace") if rels in names else ""
         rid2t = dict(re.findall(r'Id="(rId\d+)"[^>]*Target="(media/[^"]+)"', rels))
         rid2t.update({a: b for b, a in re.findall(r'Target="(media/[^"]+)"[^>]*Id="(rId\d+)"', rels)})
         seen, k = set(), 0

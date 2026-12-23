@@ -1,0 +1,21 @@
+# Clean-copy test on a fresh Windows PC and a fresh Mac, with a fake Moodle (dev/test_fresh.py). No secrets, no real login.
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  fresh:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --user --quiet --disable-pip-version-check pymupdf python-pptx python-docx certifi pypdf
+      - run: python dev/build_release.py
+      - run: python dev/test_update.py
+      - run: python dev/test_fresh.py

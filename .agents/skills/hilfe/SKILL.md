@@ -7,8 +7,10 @@ description: Show an overview of the study assistant's commands plus the current
 
 If `AGENTS.md` still says the assistant is not set up yet, say so in one line and recommend `/setup` – nothing else.
 
-Reply in the language the student is writing in. Keep it to one screen. Commands are written `/name` in Claude Code
-and `$name` in ChatGPT (Codex) – show them in the form of the app you are running in.
+Reply in the language the student is writing in. Keep it to one screen. Commands are
+`/name` in Claude Code; in ChatGPT the
+student just writes the name without a sign ("setup", "klausur KoRe") or picks it with `@` –
+show them in the form of the app you are running in.
 
 ## 1. Stand (live, kurz)
 
@@ -21,7 +23,8 @@ Read `_assistant/STATUS.md` and every `_assistant/lernstand/*.md`. Show:
 
 ## 2. Befehle
 
-Print this table (keep wording, it's the reference):
+Print this table (German student: keep the wording; otherwise translate everything except the command names, which
+stay as they are, and add what a German name means, e.g. `/klausur` = exam, `/lernzettel` = study sheet):
 
 | Befehl | Wofür | Beispiel |
 |---|---|---|

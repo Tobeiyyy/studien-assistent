@@ -1,5 +1,7 @@
 # Studien-Assistent für Claude und ChatGPT
 
+*English version: [README.en.md](README.en.md)*
+
 > **Wichtig:** Die Zip **nicht** in einen Chat hochladen oder hineinziehen – auch nicht in der Desktop-App. Dort kann der Assistent nichts
 > installieren und nicht auf Moodle zugreifen. Stattdessen entpacken und den Ordner in der **Claude-Desktop-App**
 > (Tab Code) oder der **ChatGPT-Desktop-App** öffnen – Schritt für Schritt unter „Einrichtung“.
@@ -15,7 +17,7 @@ Ein Lern-Assistent, der in deinem Studienordner lebt:
 
 ## Was du brauchst
 
-- einen Windows-PC
+- einen Windows-PC (oder einen Mac – Beta, siehe unten)
 - ein KI-Abo, **empfohlen um die 20 $ im Monat**:
   - **Claude Pro** (oder höher) – am besten getestet; mit dem Gratis-Plan von Claude geht es nicht
   - oder **ChatGPT Plus** (oder höher) – ChatGPT **Gratis** geht auch, reicht zum Ausprobieren, für echte
@@ -57,9 +59,19 @@ In der ChatGPT-Desktop-App (Plus empfohlen, Gratis geht auch):
 3. **Ordner öffnen:** in der ChatGPT-App **Add new project** (oder `Strg+O`) → deinen `Studien-Assistent`-Ordner wählen.
    Wenn die App fragt, ob du dem Projekt vertraust: bestätigen – sonst darf der Assistent seine eigenen Helfer nicht
    ohne Nachfrage starten.
-4. **Los geht’s:** `$setup` tippen (oder einfach „setup“) und Enter.
+4. **Los geht’s:** einfach `setup` schreiben und Enter.
+5. **Automatischen Abruf freigeben:** Am Ende der Einrichtung zeigt ChatGPT beim Eingabefeld **Review hooks** (auch unter
+   **Settings → Hooks**). Anklicken und dem Eintrag `auto_check.py` vertrauen – sonst kommt Neues von Moodle nur mit `sync`.
 
-Befehle schreibst du in ChatGPT mit `$` statt `/` – also `$klausur KoRe` statt `/klausur KoRe`.
+Befehle schreibst du in ChatGPT ohne Zeichen davor – also `klausur KoRe` statt `/klausur KoRe`. Mit `@` kannst du sie auch
+aus einer Liste auswählen.
+
+### Am Mac (Beta)
+
+Geht genauso, mit drei Unterschieden: Die Claude-App gibt es unter
+https://claude.ai/claude-code/desktop-download?platform=mac, die Zip entpackst du mit einem Doppelklick, und beim
+Moodle-Login fragt der Browser nach „Studien-Assistent Login“ statt nach einem Python-Programm – erlauben. Fehlt Python,
+schickt dich der Assistent zum Installer von python.org.
 
 ## Benutzung
 
@@ -82,6 +94,7 @@ im Studienordner öffnen – so bleiben die Fach-Sessions beim Thema.
 | `/lernzettel <Fach oder Datei>` | Kompakter Lernzettel aus den Folien |
 | `/praesi <Arbeitsblatt oder Thema>` | PowerPoint-Präsentation mit echten Diagrammen und Sprechernotizen, z.B. für ein Referat |
 | `/setup` | Einrichtung ergänzen (neues Semester, Altklausuren nachreichen) |
+| `/update` | Zeigen, was in der neuesten Version neu ist, und sie nach deinem Ja installieren |
 
 Ohne Befehl geht auch alles – einfach normal fragen, zum Beispiel:
 
@@ -117,7 +130,7 @@ github.com/Tobeiyyy/studien-assistent und werden nie ohne dein Ja installiert.
 
 ## Update
 
-Gibt es eine neue Version, sagt dir Claude einmal Bescheid. Tippe dann `/update` (ChatGPT: `$update`): Claude zeigt,
+Gibt es eine neue Version, sagt dir Claude einmal Bescheid. Tippe dann `/update` (ChatGPT: `update`): Claude zeigt,
 was neu ist, und installiert erst nach deinem Ja. Ersetzt werden nur die Dateien des Assistenten selbst – deine
 Unterlagen, dein Fortschritt und deine Einstellungen bleiben, und die alten Dateien werden vorher in
 `_assistant\backup` gesichert. Alle Versionen und Änderungen: https://github.com/Tobeiyyy/studien-assistent/releases

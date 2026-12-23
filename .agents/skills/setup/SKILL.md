@@ -1,18 +1,22 @@
 ---
 name: setup
-description: First-time setup of the study assistant in this folder – installs Python and libraries, connects Moodle, creates the course folders (also for subjects outside Moodle), personalises AGENTS.md, sorts in Altklausuren, runs the first download and index, and gives a tour. Use when the student types /setup or $setup, says "setup"/"richte mich ein", when AGENTS.md still says the assistant is not set up, or when they want to add a new semester, a subject or Altklausuren later.
+description: First-time setup of the study assistant in this folder – installs Python and libraries, connects Moodle, creates the course folders (also for subjects outside Moodle), personalises AGENTS.md, sorts in Altklausuren, runs the first download and index, and gives a tour. Use when the student types /setup, says "setup"/"richte mich ein", when AGENTS.md still says the assistant is not set up, or when they want to add a new semester, a subject or Altklausuren later.
 ---
 
 # /setup – Studien-Assistent einrichten
 
 **Language:** the student's own. `/setup` usually arrives as a bare command, so until the student writes a real
-sentence use the PC's display language (`(Get-UICulture).Name`: `de-*` → German, `en-*` → English, otherwise that
+sentence use the PC's display language (`(Get-UICulture).Name`, on a Mac `defaults read -g AppleLocale`: `de-*` → German, `en-*` → English, otherwise that
 language). From their first sentence on, mirror the language they write in. The example wordings below are German –
 translate them. Everything written for the student (AGENTS.md prose stays English, but lernstand headings, STATUS,
 messages) follows their language; record it in `_assistant/memory/lernvorlieben.md`.
+If it is not German, also add `"language": "en"` to `_assistant/config.json` before the first download: the generated
+`Moodle-Infos.md` and `last-run.md` are then written in English. The command names stay German – when you first name
+one, say what it means (`/klausur` = exam, `/lernzettel` = study sheet, `/hilfe` = help, `/praesi` = slides).
 
 **Which app:** this pack runs in Claude Code (Claude desktop app, tab Code) and in Codex (ChatGPT desktop app). Commands
-are written `/name` in Claude Code and `$name` in ChatGPT – whenever you name a command to the student, use the form of
+are `/name` in Claude Code; in ChatGPT the student just writes the name
+without a sign ("setup", "klausur KoRe") or picks it with `@` – whenever you name a command to the student, use the form of
 the app you are running in. "the app" below means that app.
 
 Plain words, no jargon. **One step per message**; wait for the answer where you ask something. Re-runnable: before
@@ -22,9 +26,13 @@ types in a terminal – you run every command.
 Before each command that will show an "Allow"/"Erlauben" prompt for something that changes the PC (installing Python,
 cloning a repository, the optional scheduled task), say in one line what it does and that they should click allow.
 
-## 0. Windows-Check
-Run `$env:OS` (PowerShell; Windows prints `Windows_NT`). Anything else, or no PowerShell at all → "Der Assistent läuft
-im Moment nur unter Windows, Mac kommt später." and stop.
+## 0. System-Check
+PowerShell: `$env:OS` prints `Windows_NT` → go on. No PowerShell: `uname` prints `Darwin` → a Mac: say in one line that the
+Mac version is a beta ("wenn etwas hängt, sag mir genau, was du siehst"), then go on with the **Mac** lines below.
+Anything else → "Der Assistent läuft im Moment nur unter Windows und (Beta) am Mac." and stop.
+
+**Mac, for the whole setup:** `python` is `python3` in every command. Skip everything about winget, PATH, the Store stub and
+the 4-hour task.
 
 ## 1. Begrüßung (one message)
 - What this is, 3 lines: Moodle-Unterlagen landen automatisch in Ordnern pro Fach, alles wird durchsuchbar, und Claude
@@ -40,7 +48,12 @@ im Moment nur unter Windows, Mac kommt später." and stop.
 
 ## 2. Python
 - Check: `python --version` and `(Get-Command python).Source`. A path containing `WindowsApps` is the Store stub = missing.
-- Missing → check `winget --version`. With winget: say "Jetzt wird Python installiert (kostenlose Programmiersprache,
+- **Mac:** first `xcode-select -p`. If that fails and `which python3` says `/usr/bin/python3` (or nothing), do not run python3 – it
+  would only open Apple's developer-tools installer. Give the link https://www.python.org/downloads/macos/ with these steps:
+  the newest "macOS 64-bit universal2 installer" herunterladen, öffnen, durchklicken. Then a new session and `/setup` again.
+  Otherwise check `python3 --version` (3.9 or newer). If pip answers "externally-managed-environment" (Homebrew), use the
+  python.org installer as well.
+- Windows, missing → check `winget --version`. With winget: say "Jetzt wird Python installiert (kostenlose Programmiersprache,
   die die Helfer-Skripte brauchen)", then
   `winget install -e --id Python.Python.3.13 --scope user --accept-source-agreements --accept-package-agreements`.
   The new PATH is not visible to this session yet: use `$env:LOCALAPPDATA\Programs\Python\Python313\python.exe` as
@@ -66,7 +79,10 @@ im Moment nur unter Windows, Mac kommt später." and stop.
 - Run `python _assistant/tools/moodle_fetch.py --setup` **in the background** and wait for it to finish (max. 5 min).
   Success line: "OK – angemeldet als <Name>". On failure show the script's message and offer to try again. If the
   school's Moodle refuses app access (error about the mobile service), say so plainly and continue as "no Moodle" (4b).
-- Never read, print or copy `%APPDATA%\StudyAssistant\moodle_token.txt`.
+- **Mac:** the browser asks whether to open "Studien-Assistent Login" – a tiny helper app the script builds for this one login
+  and deletes afterwards. Same click: allow/open.
+- Never read, print or copy the login file `moodle_token.txt` (Windows: `%APPDATA%\StudyAssistant`, Mac:
+  `~/Library/Application Support/StudyAssistant`).
 - In ChatGPT (Codex) the login and the downloads need internet and write outside this folder (`%APPDATA%`, a temporary
   registry entry for the browser link). The pack's `.codex/rules` allow its own scripts once the student trusts this
   project. If a command is still blocked by the sandbox (no network, access denied), say in one line what it needs and
@@ -170,8 +186,12 @@ message would show a hook error. Skip whatever is already there.
   `"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "pythonw", "args": ["${CLAUDE_PROJECT_DIR}/_assistant/tools/auto_check.py"], "timeout": 10}]}]}`
   Keep this exact form (`command` + `args`, `pythonw`): Claude Code then starts Python directly, with no shell in
   between, so it works the same whether the PC has Git Bash or only PowerShell; `pythonw` never opens a console
-  window, and its one line of output still reaches Claude.
+  window, and its one line of output still reaches Claude. **Mac:** there is no `pythonw`; as `command` write the full path
+  that `python3 -c "import sys; print(sys.executable)"` prints.
 - `.codex/hooks.json` (ChatGPT): `{"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python _assistant/tools/auto_check.py"}]}]}}`
+  (Mac: `python3`.) ChatGPT protects the `.codex` folder, so it asks before writing there. It also skips a new hook until the
+  student has approved it: tell them in one line to click **Review hooks** at the input field (or Settings → Hooks) and
+  trust it. It is this folder's own `auto_check.py`.
 Write both files whichever app you run in, so the student can switch apps later. The check works once the app has
 been restarted (step 10 reminds them if Python was just installed).
 

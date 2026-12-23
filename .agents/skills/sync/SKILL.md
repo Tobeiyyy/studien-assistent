@@ -5,7 +5,7 @@ description: Pull new Moodle material and index new or changed study material (n
 
 # /sync – neues Material erfassen
 
-0. **Moodle abrufen** (if `%APPDATA%\StudyAssistant\moodle_token.txt` exists):
+0. **Moodle abrufen** (if the course table in `AGENTS.md` has a subject with source `Moodle`):
    ```
    python _assistant/tools/moodle_fetch.py
    ```
@@ -18,7 +18,7 @@ description: Pull new Moodle material and index new or changed study material (n
    after the student confirms, run `--courses` again and add the course to the table in `AGENTS.md`.
 
 0b. **Fächer außerhalb von Moodle** (column "Source" in the AGENTS.md course table):
-   `Git: …` → `git -C "<Kursordner>/<repo>" pull` for each (git missing → say so once, skip);
+   `Git: …` → `git -C "<Kursordner>/<repo>" pull` for each (the app asks the student to allow it; git missing → say so once, skip);
    `Link: …` → if a subject's folder got nothing new for 2+ weeks during the term, remind the student of the link in one line.
 
 1. **Unentpackte Zips prüfen.** List `*.zip` files in the current term folder (see `_assistant/STATUS.md`) and in

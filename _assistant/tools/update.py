@@ -7,7 +7,8 @@
 What an update replaces (the pack's own files):
     .claude/skills/<skill>/, .agents/skills/<skill>/   per skill folder that the new version contains
     _assistant/tools/, _assistant/setup/                file by file (files you added there stay)
-    .claude/settings.json, .codex/rules/default.rules, _assistant/RULES.md, _assistant/VERSION, README.md, CLAUDE.md
+    .claude/settings.json, .codex/rules/default.rules, _assistant/RULES.md, _assistant/VERSION, README.md,
+    README.en.md, CLAUDE.md
     AGENTS.md                                           only while the assistant is not set up yet
 What it never touches: AGENTS.md after setup, .claude/settings.local.json, .codex/hooks.json, _assistant/config.json,
 memory, lernstand, notes, STATUS.md, the index, and every course folder. Before replacing anything it saves the old
@@ -15,7 +16,6 @@ pack files to _assistant/backup/vor-update-<version>-<date>.zip.
 """
 import io
 import json
-import os
 import ssl
 import sys
 import time
@@ -30,14 +30,17 @@ ASSET = "Studien-Assistent.zip"
 PREFIX = "Studien-Assistent/"          # top folder inside the release zip
 
 TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+import paths  # noqa: E402
+
 ROOT = TOOLS.parent.parent
 VERSION_FILE = ROOT / "_assistant" / "VERSION"
-CACHE = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "StudyAssistant" / "update.json"
+CACHE = paths.LOCAL / "update.json"
 
 SKILL_DIRS = (".claude/skills/", ".agents/skills/")
 FILE_DIRS = ("_assistant/tools/", "_assistant/setup/")
 PACK_FILES = {".claude/settings.json", ".codex/rules/default.rules", "_assistant/RULES.md", "_assistant/VERSION",
-              "README.md", "CLAUDE.md"}
+              "README.md", "README.en.md", "CLAUDE.md"}
 BOOTSTRAP_MARK = "noch nicht eingerichtet"   # in the bootstrap AGENTS.md shipped with the pack
 HOOK = {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "pythonw",
                                          "args": ["${CLAUDE_PROJECT_DIR}/_assistant/tools/auto_check.py"],

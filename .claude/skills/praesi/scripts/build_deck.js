@@ -9,7 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const CACHE = path.join(process.env.LOCALAPPDATA || path.join(require("os").homedir(), "AppData", "Local"),
+const CACHE = path.join(process.env.LOCALAPPDATA || path.join(require("os").homedir(), "Library", "Application Support"),
   "StudyAssistant", "praesi-node", "node_modules");
 function load(mod) {
   try { return require(require.resolve(mod, { paths: [CACHE, __dirname] })); }
