@@ -1,6 +1,9 @@
 # Clean-copy test on a fresh Windows PC and a fresh Mac, with a fake Moodle (dev/test_fresh.py). No secrets, no real login.
 name: test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -8,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-26-intel]  # macos-latest (Apple chip) had no free machine on 2026-12-23
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
