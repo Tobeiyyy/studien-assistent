@@ -64,7 +64,7 @@ the 4-hour task.
 - No winget → give the link https://www.python.org/downloads/ with exactly these steps: "Download Python" klicken,
   Datei öffnen, **Haken bei "Add python.exe to PATH" setzen**, "Install Now". Then: die App ganz schließen, neu öffnen,
   in diesem Ordner eine neue Session starten und wieder `/setup` tippen. Stop here.
-- Libraries: `python -m pip install --user --quiet --disable-pip-version-check pymupdf python-pptx python-docx certifi pypdf`
+- Libraries: `python -m pip install --user --quiet --disable-pip-version-check --prefer-binary pymupdf python-pptx python-docx certifi pypdf`
   Run the two pip commands of this step exactly as written (no extra packages or flags): in Claude Code
   they are pre-approved; any other pip install asks the student first, on purpose.
 - Self-test: `python -c "import lxml.etree, pymupdf, pptx, docx, certifi, pypdf"`. If it fails with a DLL error in lxml:

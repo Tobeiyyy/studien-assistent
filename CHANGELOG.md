@@ -17,6 +17,7 @@ Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/rele
 - Bilder aus Word-Dateien ohne Bilder: kein Absturz mehr (`/praesi`).
 - Sicherheit: `git pull` für Fächer mit Git-Repo fragt jetzt nach Erlaubnis. Die alte Freigabe war zu weit gefasst.
 - Lizenz: MIT. Du darfst den Assistenten frei nutzen, ändern und weitergeben.
+- Einrichtung auf Intel-Macs: nimmt die fertige Version der PDF-Bibliothek, statt sie minutenlang selbst zu bauen.
 
 ## 1.3.0 – 2026-12-18
 

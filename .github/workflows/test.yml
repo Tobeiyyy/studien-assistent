@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python -m pip install --user --quiet --disable-pip-version-check pymupdf python-pptx python-docx certifi pypdf
+      - run: python -m pip install --user --quiet --disable-pip-version-check --prefer-binary pymupdf python-pptx python-docx certifi pypdf
       - run: python dev/build_release.py
       - run: python dev/test_update.py
       - run: python dev/test_fresh.py
