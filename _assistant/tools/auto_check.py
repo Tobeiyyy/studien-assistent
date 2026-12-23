@@ -19,10 +19,11 @@ LOCK_AGE = 30 * 60  # a pull that started less than 30 min ago is still running 
 UPDATE_EVERY = 24 * 3600
 
 TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+from paths import APP, LOCAL  # noqa: E402
+
 ROOT = TOOLS.parent.parent
 LAST_RUN = TOOLS.parent / "moodle" / "last-run.md"
-APP = Path(os.environ.get("APPDATA", str(Path.home()))) / "StudyAssistant"
-LOCAL = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "StudyAssistant"
 LOCK = LOCAL / "fetch.lock"
 UPDATE_CACHE = LOCAL / "update.json"
 UPDATE_LOCK = LOCAL / "update.lock"
@@ -42,7 +43,8 @@ def start(args, log_name, label):
     log.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M')} ({label})\n")
     log.flush()
     subprocess.Popen([exe, str(TOOLS / args[0])] + args[1:], cwd=str(ROOT),
-                     stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=FLAGS, close_fds=True)
+                     stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=FLAGS, close_fds=True,
+                     start_new_session=os.name != "nt")
 
 
 def ver(s):
@@ -70,7 +72,7 @@ def update_check(now):
         cache["announced"] = latest
         UPDATE_CACHE.write_text(json.dumps(cache), encoding="utf-8")
         say(f"Update verfügbar: Studien-Assistent v{latest} (installiert: v{have}). Einmal kurz erwähnen, in einer "
-            "Zeile: `/update` (ChatGPT: `$update`) zeigt, was neu ist, und installiert erst nach Bestätigung.")
+            "Zeile: `/update` (ChatGPT: einfach „update“ schreiben) zeigt, was neu ist, und installiert erst nach Bestätigung.")
 
 
 def moodle_check(now):

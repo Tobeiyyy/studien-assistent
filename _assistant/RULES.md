@@ -6,6 +6,8 @@
 These rules apply to every session in this folder. `AGENTS.md` holds who the student is, their subjects and folders;
 `_assistant/memory/` holds how they want to learn – both win over the defaults here.
 
+**On a Mac:** every `python …` command in these rules and in the skills is `python3 …`; `.ps1` scripts do not exist there.
+
 **Start of every session:** read `_assistant/STATUS.md` (upcoming exams, priorities, current term) and `_assistant/memory/MEMORY.md`.
 New Moodle material comes by itself: a hook (`_assistant/tools/auto_check.py`, on every message) starts a background
 pull when the last one is older than 6 hours – also in long-running sessions. When its reminder says a pull started,
@@ -113,14 +115,14 @@ _assistant/STATUS.md                 exams + dates, deadlines, current term  ←
 _assistant/lernstand/<Kurs>.md       per-course knowledge state and mistake log
 _assistant/notes/<Kurs>/             generated Lernzettel, Klausuranalysen, Probeklausuren (+ Lösungen), trainers
 _assistant/memory/                   learning preferences
-_assistant/tools/                    sync.py (indexer), moodle_fetch.py, folien_auszug.py, auto_fetch.ps1, update.py
+_assistant/tools/                    sync.py (indexer), moodle_fetch.py, folien_auszug.py, auto_fetch.ps1, update.py, paths.py
 _assistant/RULES.md                  these rules (replaced by /update)
 _assistant/VERSION                   installed version of the assistant
-_assistant/config.json               Moodle address
+_assistant/config.json               Moodle address, language of the generated Moodle files (de/en)
 ```
 `text/`, `FILES.md`, `INDEX.md`, `CHANGELOG.md`, `manifest.json` are generated – don't edit.
 
-Commands (written `/name` in Claude Code, `$name` in ChatGPT/Codex – use the form of the app you run in):
+Commands (`/name` in Claude Code; in ChatGPT the student just writes the name without a sign ("setup", "klausur KoRe") or picks it with `@` – use the form of the app you run in):
 `/hilfe` (overview + what to do now), `/sync` (pull Moodle + index new material), `/klausur <Kurs>` (exam prep:
 analysis, plan, quiz, mock exam), `/lernzettel <Kurs or file>` (study sheet from slides), `/praesi <worksheet or topic>` (PowerPoint deck with
 native charts and speaker notes), `/setup` (redo/extend setup), `/update` (show and

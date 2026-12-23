@@ -161,11 +161,14 @@ def main():
         print("\n4. Hook-Meldung: einmal pro Version")
         root = unpack(NEW_ZIP, tmp / "hook")
         (root / "_assistant/VERSION").write_text("0.9.0", encoding="utf-8")
-        local = tmp / "local4" / "StudyAssistant"
+        mac = sys.platform == "darwin"  # same folders as _assistant/tools/paths.py
+        local = tmp / "local4" / ("Library/Application Support/StudyAssistant" if mac else "StudyAssistant")
         local.mkdir(parents=True)
         import time
         (local / "update.json").write_text(json.dumps({"checked": time.time(), "latest": tag[1:]}), encoding="utf-8")
         env = dict(os.environ, LOCALAPPDATA=str(tmp / "local4"), APPDATA=str(tmp / "app4"))
+        if mac:
+            env["HOME"] = str(tmp / "local4")
         hook = [sys.executable, str(root / "_assistant/tools/auto_check.py")]
         o1 = subprocess.run(hook, env=env, capture_output=True, text=True, encoding="utf-8").stdout
         o2 = subprocess.run(hook, env=env, capture_output=True, text=True, encoding="utf-8").stdout

@@ -11,17 +11,18 @@ out loud, real PowerPoint charts they can still edit, and speaker notes that use
 The reference result is `examples/bergsport.json` (an English role-play case: 9 slides).
 
 `<skill>` below is this skill's folder: `.claude/skills/praesi` in Claude Code, `.agents/skills/praesi` in
-ChatGPT/Codex. Commands are run from the study folder.
+ChatGPT/Codex. Commands are run from the study folder. On a Mac `python` is `python3`.
 
 ## 0. Tools on this PC (once per machine)
 
 - **Node.js:** `node --version`. Missing → say in one line that presentations need Node.js (free, about 2 minutes)
-  and ask before installing: `winget install -e --id OpenJS.NodeJS.LTS`. Afterwards a new session may be needed so
+  and ask before installing: `winget install -e --id OpenJS.NodeJS.LTS` (Mac: the student installs it from https://nodejs.org). Afterwards a new session may be needed so
   `node` is found.
 - **pptxgenjs:** the build script tells you when it is missing. Install it once into a cache outside the study folder
   (so `node_modules` never lands in a synced Drive/OneDrive folder):
-  `npm install --prefix "$LOCALAPPDATA/StudyAssistant/praesi-node" pptxgenjs@3.12.0`
-- **PowerPoint** (desktop Office) is used to check the slides in step 5. Without it the deck is still built – say so
+  `npm install --prefix "$env:LOCALAPPDATA\StudyAssistant\praesi-node" pptxgenjs@3.12.0` in PowerShell
+  (Git Bash: `$LOCALAPPDATA/…`; Mac: `~/Library/Application Support/StudyAssistant/praesi-node`)
+- **PowerPoint** (desktop Office on Windows) is used to check the slides in step 5. Without it, and always on a Mac, the deck is still built – say so
   and ask the student to open it once and look through it.
 
 ## 1. Find the source and the student's role
@@ -89,7 +90,7 @@ the spec and rebuild. Then read every PNG with fresh eyes and check for:
 
 Fix in the spec, rebuild, and re-render only the slides you changed (`-Slides "3,5"`, quoted).
 (PowerPoint shows chart axis numbers in the Windows locale, e.g. "32 000" or "4,5". That is fine, so leave it.)
-No PowerPoint on this PC → skip this step and say so in the hand-over.
+No PowerPoint on this PC, or a Mac → skip this step and say so in the hand-over.
 
 ## 6. Save and hand over
 

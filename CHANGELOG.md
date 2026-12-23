@@ -2,6 +2,23 @@
 
 Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/releases – von dort holt `/update` sie.
 
+## 1.4.0 – 2026-12-23
+
+**Neu: der Assistent auf Englisch, und am Mac als Beta.** Dazu Korrekturen aus einem kompletten Test mit einer frischen Kopie.
+
+- Englische Anleitung (`README.en.md`). Wer nicht auf Deutsch lernt, bekommt auch `Moodle-Infos.md` und die Abruf-Übersicht
+  auf Englisch. Die Befehle heißen weiter `/klausur`, `/lernzettel` usw.
+- Mac (Beta): Einrichtung, Moodle-Login, Abruf und Suche. Folien-Vorschau in `/praesi` und der 4-Stunden-Abruf bleiben Windows.
+- ChatGPT: Die App hat die Eingabe geändert. Befehle schreibst du dort jetzt einfach ohne Zeichen (`setup`, `klausur KoRe`).
+  Neu in der Anleitung: Der automatische Abruf muss einmal über **Review hooks** freigegeben werden, sonst läuft er nie.
+- Klare Meldung statt Fehlertext, wenn der Moodle-Login im Browser nicht abgeschlossen wird, die Moodle-Adresse nicht
+  stimmt oder Moodle gerade gewartet wird.
+- Ab dem 10. Semester wird das richtige Semester als aktuell erkannt.
+- Bilder aus Word-Dateien ohne Bilder: kein Absturz mehr (`/praesi`).
+- Sicherheit: `git pull` für Fächer mit Git-Repo fragt jetzt nach Erlaubnis. Die alte Freigabe war zu weit gefasst.
+- Lizenz: MIT. Du darfst den Assistenten frei nutzen, ändern und weitergeben.
+- Einrichtung auf Intel-Macs: nimmt die fertige Version der PDF-Bibliothek, statt sie minutenlang selbst zu bauen.
+
 ## 1.3.0 – 2026-12-18
 
 **Neu in `/praesi`: Zeichnungen statt Aufzählungen.** Wenn eine Präsentation einen Ablauf erklärt (einen Algorithmus,

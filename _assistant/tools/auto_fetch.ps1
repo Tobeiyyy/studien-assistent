@@ -23,7 +23,7 @@ Write-Host "[1/4] Python: $($py.Source)"
 
 # 2. Libraries for the text index
 Write-Host "[2/4] Bibliotheken installieren (pymupdf, python-pptx, python-docx, certifi, pypdf) ..."
-& $py.Source -m pip install --user --quiet --disable-pip-version-check pymupdf python-pptx python-docx certifi pypdf
+& $py.Source -m pip install --user --quiet --disable-pip-version-check --prefer-binary pymupdf python-pptx python-docx certifi pypdf
 if ($LASTEXITCODE -ne 0) { throw "pip install fehlgeschlagen" }
 # Self-test: python-docx/-pptx need lxml; a mismatched lxml build fails with "DLL load failed while importing etree"
 function Test-Libs {

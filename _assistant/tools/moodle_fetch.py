@@ -2,7 +2,7 @@
 
 Uses Moodle's mobile-app web service (the same access the official Moodle app has), so it
 works with the university's Single-Sign-On login. The access token is stored outside the study
-folder (%APPDATA%/StudyAssistant/moodle_token.txt) and never printed.
+folder (see paths.py; Windows: %APPDATA%/StudyAssistant/moodle_token.txt) and never printed.
 
   python _assistant/tools/moodle_fetch.py --setup     one-time: get a token via browser SSO login
   python _assistant/tools/moodle_fetch.py --courses   list Moodle courses, (re)build course -> folder mapping
@@ -29,6 +29,7 @@ import re
 import secrets
 import shutil
 import ssl
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -38,23 +39,33 @@ from datetime import datetime
 from difflib import SequenceMatcher
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paths  # noqa: E402
+
 if sys.stdout is None:  # started via pythonw.exe (scheduled task, no console) → log to file
-    _log = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "StudyAssistant" / "moodle_fetch.log"
+    _log = paths.LOCAL / "moodle_fetch.log"
     _log.parent.mkdir(parents=True, exist_ok=True)
     sys.stdout = sys.stderr = open(_log, "a", encoding="utf-8")
     print(f"\n===== {datetime.now():%Y-%m-%d %H:%M}")
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sync  # noqa: E402  (shares ROOT, ASSISTANT, long-path helper, HTML stripper)
 
-SITE = json.loads((sync.ASSISTANT / "config.json").read_text(encoding="utf-8"))["moodle_url"].rstrip("/")
+CONFIG = json.loads((sync.ASSISTANT / "config.json").read_text(encoding="utf-8"))
+SITE = CONFIG["moodle_url"].rstrip("/")
+EN = CONFIG.get("language", "de") != "de"  # language of Moodle-Infos.md and last-run.md
+
+
+def t(de, en):
+    return en if EN else de
+
+
 UA = {"User-Agent": "StudyAssistant-moodle-fetch/1.0"}
 try:  # own CA bundle: some Windows stores keep an expired ISRG Root X2 cross-cert that breaks verification
     import certifi
     SSL_CTX = ssl.create_default_context(cafile=certifi.where())
 except ImportError:
     SSL_CTX = ssl.create_default_context()
-TOKEN_FILE = Path(os.environ.get("APPDATA", str(Path.home()))) / "StudyAssistant" / "moodle_token.txt"
+TOKEN_FILE = paths.APP / "moodle_token.txt"
 MOODLE_DIR = sync.ASSISTANT / "moodle"
 COURSES_FILE = MOODLE_DIR / "courses.json"
 STATE_FILE = MOODLE_DIR / "state.json"
@@ -90,7 +101,12 @@ def api(token, fn, **params):
     req = urllib.request.Request(f"{SITE}/webservice/rest/server.php",
                                  data=urllib.parse.urlencode(data).encode(), headers=UA)
     with urllib.request.urlopen(req, timeout=60, context=SSL_CTX) as r:
-        res = json.load(r)
+        body = r.read()
+    try:
+        res = json.loads(body)
+    except ValueError:
+        raise MoodleError(f"Unter {SITE} antwortet kein Moodle (oder es ist gerade in Wartung). Adresse in "
+                          "_assistant/config.json prüfen, sonst später nochmal.")
     if isinstance(res, dict) and res.get("exception"):
         if res.get("errorcode") in ("invalidtoken", "accessexception"):
             raise MoodleError("Token ungültig/abgelaufen – `moodle_fetch.py --setup` erneut ausführen.")
@@ -119,10 +135,15 @@ def save_json(p, data):
 
 INBOX = TOKEN_FILE.parent / "token_inbox.txt"
 HANDLER_KEY = r"Software\Classes\moodlemobile"
+MAC_SCHEME = "moodlemobile"
+MAC_APP = TOKEN_FILE.parent / "Studien-Assistent Login.app"
+LSREGISTER = ("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
 
 
 def _register_handler():
     """Temporarily let moodlemobile:// links open this script (per-user, removed after setup)."""
+    if sys.platform == "darwin":
+        return _register_mac()
     import winreg
     pyw = Path(sys.executable).with_name("pythonw.exe")
     cmd = f'"{pyw if pyw.exists() else sys.executable}" "{Path(__file__).resolve()}" --receive "%1"'
@@ -133,7 +154,28 @@ def _register_handler():
         winreg.SetValueEx(k, "", 0, winreg.REG_SZ, cmd)
 
 
+def _register_mac():
+    """Mac: only an app can own a link type, so build a tiny AppleScript app that writes the link to INBOX."""
+    import plistlib
+    MAC_APP.parent.mkdir(parents=True, exist_ok=True)
+    script = ("on open location theLink\n"
+              f"do shell script \"umask 077; printf %s \" & quoted form of theLink & \" > \" & quoted form of \"{INBOX}\"\n"
+              "end open location")
+    subprocess.run(["osacompile", "-o", str(MAC_APP), "-e", script], check=True, capture_output=True)
+    plist = MAC_APP / "Contents" / "Info.plist"
+    info = plistlib.loads(plist.read_bytes())
+    info.update(CFBundleIdentifier="studien-assistent.moodle-login", LSUIElement=True,
+                CFBundleURLTypes=[{"CFBundleURLName": "Moodle Login", "CFBundleURLSchemes": [MAC_SCHEME]}])
+    plist.write_bytes(plistlib.dumps(info))
+    subprocess.run(["codesign", "--force", "--sign", "-", str(MAC_APP)], check=True, capture_output=True)
+    subprocess.run([LSREGISTER, "-f", str(MAC_APP)], check=True, capture_output=True)
+
+
 def _unregister_handler():
+    if sys.platform == "darwin":
+        subprocess.run([LSREGISTER, "-u", str(MAC_APP)], capture_output=True)
+        shutil.rmtree(MAC_APP, ignore_errors=True)
+        return
     import winreg
     for sub in (r"\shell\open\command", r"\shell\open", r"\shell", ""):
         try:
@@ -153,16 +195,16 @@ def setup():
     url = (f"{SITE}/admin/tool/mobile/launch.php?service=moodle_mobile_app"
            f"&passport={passport}&urlscheme=moodlemobile")
     INBOX.unlink(missing_ok=True)
-    auto = os.name == "nt"
-    if auto:
-        _register_handler()
+    auto = os.name == "nt" or sys.platform == "darwin"
     try:
+        if auto:
+            _register_handler()
         print("""
 Moodle-Zugang einrichten (einmalig, ~1 Minute)
 
 1. Gleich öffnet sich der Browser – mit dem Login deiner Hochschule (Single Sign On) anmelden.
 2. Am Ende fragt der Browser, ob er den Link mit einer Anwendung öffnen soll
-   ("moodlemobile" / pythonw) → "Link öffnen" / "Öffnen" klicken.
+   ("moodlemobile" / pythonw, am Mac „Studien-Assistent Login“) → "Link öffnen" / "Öffnen" klicken.
 3. Fertig – dieses Fenster übernimmt den Zugang automatisch.
 """)
         print(f"Falls sich kein Browser öffnet, diese Adresse aufrufen:\n{url}\n")
@@ -179,7 +221,11 @@ Moodle-Zugang einrichten (einmalig, ~1 Minute)
         if raw is None:
             print("\nKein Link empfangen. Manuell: F12 → Netzwerk → launch.php (303) → Antwort-Header 'Location'"
                   " kopieren (moodlemobile://token=…) und hier einfügen.")
-            raw = input("moodlemobile://token=… : ")
+            try:
+                raw = input("moodlemobile://token=… : ")
+            except EOFError:  # started by the assistant, nobody can type here
+                sys.exit("Anmeldung nicht abgeschlossen – bitte nochmal starten und am Ende im Browser auf "
+                         "„Link öffnen“ klicken.")
     finally:
         if auto:
             _unregister_handler()
@@ -195,6 +241,7 @@ Moodle-Zugang einrichten (einmalig, ~1 Minute)
     info = api(token, "core_webservice_get_site_info")
     TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
     TOKEN_FILE.write_text(token, encoding="utf-8")
+    TOKEN_FILE.chmod(0o600)  # Mac: readable for this user only; no effect on Windows
     print(f"\nOK – angemeldet als {info.get('fullname')}. Token gespeichert (außerhalb des Studienordners).")
     print("Nächster Schritt:  python _assistant/tools/moodle_fetch.py --courses")
 
@@ -211,7 +258,8 @@ def courses_cmd(token):
     info = api(token, "core_webservice_get_site_info")
     courses = api(token, "core_enrol_get_users_courses", userid=info["userid"])
     mapping = load_json(COURSES_FILE, {})
-    sems = sorted(p for p in sync.ROOT.glob("Semester *") if p.is_dir())
+    sems = sorted((p for p in sync.ROOT.glob("Semester *") if p.is_dir()),
+                  key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)])  # "Semester 10" after "Semester 9"
     current = [f for f in sems[-1].iterdir() if f.is_dir()] if sems else []
     every = [f for s in sems for f in s.iterdir() if f.is_dir()]
     now = time.time()
@@ -503,8 +551,8 @@ def fetch(token, dry=False):
             _write_infos(target, c["moodle"], posts, links, assigns, gradebook)
             for a in assigns:  # open assignments due within 7 days / overdue → into last-run.md
                 if a["status"] != "submitted" and a["due"] and a["due"] < time.time() + 7 * 86400:
-                    late = " – ÜBERFÄLLIG" if a["due"] < time.time() else ""
-                    due_soon.append(f"{c['folder'].split('/')[-1]}: {a['name']} fällig {_fmt_ts(a['due'])}{late}")
+                    late = t(" – ÜBERFÄLLIG", " – OVERDUE") if a["due"] < time.time() else ""
+                    due_soon.append(f"{c['folder'].split('/')[-1]}: {a['name']} {t('fällig', 'due')} {_fmt_ts(a['due'])}{late}")
                 if a["grade"] and a["graded"] > state.setdefault("graded", {}).get(f"{cid}:{a['name']}", 0):
                     new_grades.append(f"{c['folder'].split('/')[-1]}: {a['name']} → {a['grade']}")
                     state["graded"][f"{cid}:{a['name']}"] = a["graded"]
@@ -513,14 +561,17 @@ def fetch(token, dry=False):
         return
     save_json(STATE_FILE, state)
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-    lines = [f"# Moodle-Abruf {stamp}", f"{len(new)} neu, {len(updated)} aktualisiert, {len(errors)} Fehler", ""]
-    lines += [f"- Neu: `{r}`" for r in new] + [f"- Aktualisiert: `{r}`" for r in updated]
-    lines += [f"- Lokal bearbeitet, neue Version daneben gespeichert: `{r}`" for r in kept]
-    lines += [f"- FEHLER: {e}" for e in errors]
+    lines = [t(f"# Moodle-Abruf {stamp}", f"# Moodle download {stamp}"),
+             t(f"{len(new)} neu, {len(updated)} aktualisiert, {len(errors)} Fehler",
+               f"{len(new)} new, {len(updated)} updated, {len(errors)} errors"), ""]
+    lines += [f"- {t('Neu', 'New')}: `{r}`" for r in new] + [f"- {t('Aktualisiert', 'Updated')}: `{r}`" for r in updated]
+    lines += [f"- {t('Lokal bearbeitet, neue Version daneben gespeichert', 'Edited locally, new version saved next to it')}: `{r}`"
+              for r in kept]
+    lines += [f"- {t('FEHLER', 'ERROR')}: {e}" for e in errors]
     if due_soon:
-        lines += ["", "## Offene Abgaben (nächste 7 Tage / überfällig)"] + [f"- {x}" for x in due_soon]
+        lines += ["", t("## Offene Abgaben (nächste 7 Tage / überfällig)", "## Open assignments (next 7 days / overdue)")] + [f"- {x}" for x in due_soon]
     if new_grades:
-        lines += ["", "## Neue Bewertungen"] + [f"- {x}" for x in new_grades]
+        lines += ["", t("## Neue Bewertungen", "## New grades")] + [f"- {x}" for x in new_grades]
     (MOODLE_DIR / "last-run.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if new or updated:
         with open(MOODLE_DIR / "log.md", "a", encoding="utf-8") as f:
@@ -532,33 +583,34 @@ def fetch(token, dry=False):
 
 def _write_infos(target, course, posts, links, assigns=(), gradebook=()):
     out = [f"# Moodle-Infos: {course}", "",
-           "_Automatisch von moodle_fetch.py erzeugt – wird bei jedem Abruf überschrieben._", ""]
+           t("_Automatisch von moodle_fetch.py erzeugt – wird bei jedem Abruf überschrieben._",
+             "_Generated by moodle_fetch.py – overwritten on every download._"), ""]
     if assigns:
-        status_de = {"submitted": "abgegeben", "new": "nicht abgegeben", "draft": "Entwurf (nicht eingereicht)",
-                     "reopened": "wieder geöffnet"}
-        out += ["## Aufgaben & Feedback", ""]
+        status = {"submitted": t("abgegeben", "submitted"), "new": t("nicht abgegeben", "not submitted"),
+                  "draft": t("Entwurf (nicht eingereicht)", "draft (not submitted)"), "reopened": t("wieder geöffnet", "reopened")}
+        out += [t("## Aufgaben & Feedback", "## Assignments & feedback"), ""]
         for a in assigns:
-            st = status_de.get(a["status"], a["status"])
+            st = status.get(a["status"], a["status"])
             if a["status"] == "submitted":
                 st += f" {_fmt_ts(a['submitted'])}"
                 if a["due"] and a["submitted"] > a["due"]:
-                    st += " (zu spät)"
+                    st += t(" (zu spät)", " (late)")
             elif a["due"] and a["due"] < time.time():
-                st += " – ÜBERFÄLLIG"
+                st += t(" – ÜBERFÄLLIG", " – OVERDUE")
             out += [f"### {a['name']}",
-                    f"- Fällig: {_fmt_ts(a['due'])}" + (f" (Sperre: {_fmt_ts(a['cutoff'])})" if a["cutoff"] else ""),
-                    f"- Status: {st}" + (f" – Dateien: {', '.join(a['subfiles'])}" if a["subfiles"] else ""),
-                    f"- Bewertung: {a['grade'] + ' (' + _fmt_ts(a['graded'], False) + ')' if a['grade'] else '–'}"]
+                    f"- {t('Fällig', 'Due')}: {_fmt_ts(a['due'])}" + (f" ({t('Sperre', 'closes')}: {_fmt_ts(a['cutoff'])})" if a["cutoff"] else ""),
+                    f"- Status: {st}" + (f" – {t('Dateien', 'files')}: {', '.join(a['subfiles'])}" if a["subfiles"] else ""),
+                    f"- {t('Bewertung', 'Grade')}: {a['grade'] + ' (' + _fmt_ts(a['graded'], False) + ')' if a['grade'] else '–'}"]
             if a["fbfiles"]:
-                out += [f"- Feedback-Datei: `{p}`" for p in a["fbfiles"]]
+                out += [f"- {t('Feedback-Datei', 'Feedback file')}: `{p}`" for p in a["fbfiles"]]
             if a["feedback"]:
-                out += ["", "Feedback-Kommentar:", "", *("> " + l if l else ">" for l in a["feedback"].splitlines())]
+                out += ["", t("Feedback-Kommentar:", "Feedback comment:"), "", *("> " + l if l else ">" for l in a["feedback"].splitlines())]
             out += [""]
     if gradebook:
-        out += ["## Bewertungen (Gradebook)", ""] + \
+        out += [t("## Bewertungen (Gradebook)", "## Grades (gradebook)"), ""] + \
                [f"- {n}: {v}" + (f" – {' '.join(fb.split())[:200]}" if fb else "") for n, v, fb in gradebook] + [""]
     if posts:
-        out += ["## Ankündigungen", ""]
+        out += [t("## Ankündigungen", "## Announcements"), ""]
         for d in posts:
             when = datetime.fromtimestamp(d.get("created") or d.get("timemodified") or 0).strftime("%Y-%m-%d")
             out += [f"### {when} – {d.get('name') or d.get('subject')}",
@@ -587,5 +639,5 @@ if __name__ == "__main__":
             fetch(load_token(), dry="--dry-run" in sys.argv)
     except MoodleError as e:
         sys.exit(f"Moodle: {e}")
-    except OSError as e:
+    except (OSError, subprocess.CalledProcessError) as e:
         sys.exit(f"Netzwerk/Datei-Fehler: {e}")

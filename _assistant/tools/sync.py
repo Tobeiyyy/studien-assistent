@@ -19,6 +19,9 @@ from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paths  # noqa: E402
+
 for _s in (sys.stdout, sys.stderr):
     if _s and hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8")
@@ -198,7 +201,7 @@ def walk():
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for f in filenames:
-            if f.startswith("~$") or f.startswith(".") or f in ("CLAUDE.md", "AGENTS.md", "README.md", "ANLEITUNG.md"):
+            if f.startswith("~$") or f.startswith(".") or f in ("CLAUDE.md", "AGENTS.md", "README.md", "README.en.md", "ANLEITUNG.md", "LIESMICH.txt"):
                 continue
             p = Path(dirpath) / f
             ext = p.suffix.lower()
@@ -214,7 +217,7 @@ def mirror_path(r):
     return TEXT_DIR / (r + ".md")
 
 
-HASH_CACHE = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "StudyAssistant" / "hashcache.json"
+HASH_CACHE = paths.LOCAL / "hashcache.json"
 
 
 def file_hash(r, p, sig, cache):
