@@ -184,6 +184,8 @@ class Pack:
 
 
 # Runs moodle_fetch.setup() with a stand-in browser: it "logs in" and opens the app link like a browser would.
+# Mac: only the good login ("app") goes through the real login app, the others hand the link over directly. On GitHub's
+# Macs every app start after the first can hang for minutes in the macOS icon service (Apple's TextEdit does, too).
 LOGIN = r"""
 import sys, os, base64, hashlib, urllib.parse, subprocess
 sys.path.insert(0, "_assistant/tools")
@@ -200,7 +202,7 @@ def browser(url):
     b64 = base64.b64encode(f"{sig}:::{link}:::x".encode()).decode()
     if os.name == "nt":
         os.startfile("sa-test-moodle://token=" + b64)
-    elif sys.platform == "darwin":
+    elif sys.platform == "darwin" and sys.argv[2:] == ["app"]:
         subprocess.run(["open", "sa-test-moodle://token=" + b64], check=True)
     else:
         subprocess.Popen([sys.executable, m.__file__, "--receive", "moodlemobile://token=" + b64])
@@ -240,7 +242,8 @@ def main():
     zip_path = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "dist" / "Studien-Assistent.zip"
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Moodle)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    tmp = Path(tempfile.mkdtemp(prefix="sa-fresh-"))
+    # Mac: links never open an app that lies in the temp folder, so test in the home folder
+    tmp = Path(tempfile.mkdtemp(prefix="sa-fresh-", dir=Path.home() if sys.platform == "darwin" else None))
     try:
         p = Pack(zip_path, tmp, f"http://127.0.0.1:{srv.server_port}")
         print(f"Python {sys.version.split()[0]} · {zip_path.name} v{(p.a / 'VERSION').read_text().strip()} · {p.root}")
@@ -268,7 +271,7 @@ def main():
         code, out = p.run("-c", LOGIN, TOKEN)
         check(code != 0 and "Traceback" not in out, "address is not a Moodle: message, no traceback", out)
         Moodle.mode = "ok"
-        code, out = p.run("-c", LOGIN, TOKEN)
+        code, out = p.run("-c", LOGIN, TOKEN, "app", timeout=330)  # setup itself waits 5 minutes
         check(code == 0 and "OK – angemeldet als Mira Muster" in out, "login works through the link handler", out)
         check(TOKEN not in out, "token is never printed")
         check(handler_gone(p), "link handler removed after login")
