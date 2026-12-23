@@ -1,4 +1,4 @@
-<!-- Template for /setup. Replace every {{…}}, then delete all <!-- --> comment lines. -->
+<!-- Template for /setup. Replace every {{…}}, then delete all comment lines like this one. -->
 <!-- Personal part only: general rules live in _assistant/RULES.md (pack file, replaced by /update). -->
 # Studienassistent – {{STUDIUM}}
 
@@ -31,6 +31,7 @@ Exam material lives in two places: the course folder itself (Demoklausur, Prüfu
 {{COURSE_ROWS}}
 
 Source: `Moodle` (pulled automatically), `Git: <link>` (cloned repo inside the folder, `/sync` pulls it), `Link: <url>`
-(the student drops files in; remind them of the link when material seems missing), `selbst ablegen` (student drops files in).
+(the student drops files in; remind them of the link when material seems missing), `selbst ablegen` (student drops files
+in; in the student's language, e.g. `add files yourself`).
 Subjects change: when a new course/term starts or a subject's material comes from somewhere new, add or change the
 folder and the row here (`/sync` and `/setup` do this with the student).

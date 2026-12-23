@@ -42,8 +42,8 @@ the 4-hour task.
   studierst du, und an welcher Hochschule? In welchem Semester bist du gerade? Willst du auch die Unterlagen früherer
   Semester haben?
 - Moodle address: `_assistant/config.json` holds `moodle_url`. If their school's Moodle is a different one, ask for
-  the address of the page where they log in to Moodle (e.g. copied from the browser's address bar, only the part up to
-  the first `/` after the domain) and write it there. If their school has no Moodle, skip steps 3 and the Moodle part
+  the address of the page where they log in to Moodle (e.g. copied from the browser's address bar, without
+  `/login/…` or `/my/…` at the end; a folder such as `https://school.edu/moodle` stays) and write it there. If their school has no Moodle, skip steps 3 and the Moodle part
   of 4 and 7 – every subject is then set up as in step 4b.
 
 ## 2. Python
@@ -81,6 +81,7 @@ the 4-hour task.
   school's Moodle refuses app access (error about the mobile service), say so plainly and continue as "no Moodle" (4b).
 - **Mac:** the browser asks whether to open "Studien-Assistent Login" – a tiny helper app the script builds for this one login
   and deletes afterwards. Same click: allow/open.
+- The scripts print German; pass everything on in the student's language.
 - Never read, print or copy the login file `moodle_token.txt` (Windows: `%APPDATA%\StudyAssistant`, Mac:
   `~/Library/Application Support/StudyAssistant`).
 - In ChatGPT (Codex) the login and the downloads need internet and write outside this folder (`%APPDATA%`, a temporary
@@ -171,7 +172,7 @@ after) – otherwise ask the same as one plain message with numbered options, an
 Then one open question in plain text: "Was nervt dich an KI-Tutoren oder Lern-Apps? (Darf auch 'nichts' sein.)"
 Write everything to `_assistant/memory/lernvorlieben.md` (frontmatter `name`, `description`, `metadata.type: user`;
 plus the language from above; only deviations from the defaults and the annoyances, each as a rule) and keep the line
-in `_assistant/memory/MEMORY.md`. Then say in one line what you will do differently because of their answers.
+in `_assistant/memory/MEMORY.md`. Then say in one line what you will do differently because of their answers (nothing changed → skip this).
 Tell them it can be changed any time – just say "ab jetzt bitte …".
 
 ## 9. Neues automatisch holen (no question)
@@ -192,8 +193,8 @@ message would show a hook error. Skip whatever is already there.
   (Mac: `python3`.) ChatGPT protects the `.codex` folder, so it asks before writing there. It also skips a new hook until the
   student has approved it: tell them in one line to click **Review hooks** at the input field (or Settings → Hooks) and
   trust it. It is this folder's own `auto_check.py`.
-Write both files whichever app you run in, so the student can switch apps later. The check works once the app has
-been restarted (step 10 reminds them if Python was just installed).
+Write both files whichever app you run in, so the student can switch apps later. If Python was just
+installed, the check works once the app has been restarted (step 10 reminds them).
 
 Tell the student, one short message: "Du musst nichts tun: Immer wenn du mir schreibst und der letzte Moodle-Abruf
 älter als 6 Stunden ist, hole ich im Hintergrund das Neue – egal ob in einer neuen oder einer alten Session. Und mit

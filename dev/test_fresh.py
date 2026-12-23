@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -247,6 +248,8 @@ def main():
         print("\n1. Before setup")
         json.loads((p.root / ".claude/settings.json").read_text(encoding="utf-8"))
         check("noch nicht eingerichtet" in (p.root / "AGENTS.md").read_text(encoding="utf-8"), "AGENTS.md is the bootstrap")
+        tpl = re.sub(r"<!--.*?-->\n?", "", (p.a / "setup/AGENTS.template.md").read_text(encoding="utf-8"), flags=re.S)
+        check(tpl.startswith("# ") and "-->" not in tpl, "AGENTS template is clean once its comments are removed", tpl[:200])
         cache = (p.home / "Library/Application Support" if sys.platform == "darwin" else p.local) / "StudyAssistant"
         cache.mkdir(parents=True)
         (cache / "update.json").write_text(json.dumps({"checked": time.time()}))  # stay offline
@@ -319,7 +322,7 @@ def main():
         check(all(x in joined for x in ("## Seite 3", "Vererbung in Java", "Übungsblatt Kostenträger", "28.1.2027")), "PDF, PPTX, DOCX and HTML are searchable", list(text))
         check(any(len(str(p.root / k)) > 260 for k in man), "a path over 260 characters was handled")
         check("gescannt" in (p.a / "FILES.md").read_text(encoding="utf-8"), "scanned PDF flagged")
-        check(not any("Setup" in k or "README" in k or "AGENTS" in k for k in man), "the pack's own files are not indexed", list(man))
+        check(not any(x in k for k in man for x in ("LIESMICH", "README", "AGENTS")), "the pack's own files are not indexed", list(man))
 
         print("\n5. Second download")
         code, out = p.moodle()
