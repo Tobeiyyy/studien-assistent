@@ -201,7 +201,7 @@ def walk():
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for f in filenames:
-            if f.startswith("~$") or f.startswith(".") or f in ("CLAUDE.md", "AGENTS.md", "README.md", "ANLEITUNG.md"):
+            if f.startswith("~$") or f.startswith(".") or f in ("CLAUDE.md", "AGENTS.md", "README.md", "README.en.md", "ANLEITUNG.md"):
                 continue
             p = Path(dirpath) / f
             ext = p.suffix.lower()
