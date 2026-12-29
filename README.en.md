@@ -23,6 +23,7 @@ A study assistant that lives in your study folder:
   - or **ChatGPT Plus** (or higher). ChatGPT **Free** works too. It is enough to try things out, but fairly tight for
     real exam preparation.
 - about 20 minutes for setup
+- if you have one: a tablet, ideally with a pen, for the worksheet (Claude only, see below)
 
 You don't need to program or use a terminal. The assistant installs everything it needs on its own.
 For presentations (`/praesi`), PowerPoint is helpful. With it, the assistant checks every slide before you get it.
@@ -119,6 +120,20 @@ comes from. It fetches GitHub repos itself. Otherwise, put the files into the su
 year group shares (Google Drive, OneDrive, Discord, WhatsApp). Ask students from higher semesters or your year's group
 chat. Then just copy them into the `Altklausuren` folder and type `/sync`.
 
+### Worksheet (Rechenblatt): draw and calculate on your tablet
+
+With Claude and a tablet, you solve everything that makes more sense drawn than typed on squared paper in the browser:
+diagrams and models, network plans, sketches, tables and calculations.
+
+1. At the first suitable task, Claude asks whether you have a tablet and creates your worksheet.
+2. Open the link on the tablet and sign in with the same Claude account. The link always stays the same.
+3. The task is already on the sheet. Write straight into it with a pen or your finger.
+4. Tap **Fertig** (done), wait for the green check, then write "fertig" or "done" in the chat. Claude reads your solution
+   and grades it.
+
+Mock exams with such tasks work this way too. The buttons on the page are in German. Without a tablet, or with
+ChatGPT, you work on paper and send a photo. Got a tablet later? Just say "I have a tablet now".
+
 ## Where everything is
 
 File and folder names are German. They stay as they are.
@@ -133,7 +148,8 @@ File and folder names are German. They stay as they are.
 ## Privacy
 
 Your Moodle login is stored only on your PC (outside the study folder) and is never shown to Claude. Claude only reads
-the files in this folder that it is working with. Updates come only from
+the files in this folder that it is working with. Your worksheet is a private page in your Claude account. The tasks and
+answers on it are stored with Claude, and only you can see them unless you share the page. Updates come only from
 github.com/Tobeiyyy/studien-assistent and are never installed without your yes.
 
 ## Updating

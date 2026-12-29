@@ -2,6 +2,18 @@
 
 Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/releases – von dort holt `/update` sie.
 
+## 1.5.0 – 2026-12-29
+
+**Neu: das Rechenblatt. Wer ein Tablet hat, kann jetzt direkt darauf zeichnen und rechnen.** Der Assistent druckt die Aufgabe
+auf kariertes Papier, mit Tabellen und Bildern wie auf dem Prüfungsbogen. Du schreibst direkt hinein und tippst auf **Fertig**.
+Er liest deine Handschrift und korrigiert.
+
+- Für alles, was gezeichnet mehr Sinn ergibt als getippt, in jedem Fach: Diagramme und Modelle (ER, UML, BPMN), Netzpläne,
+  Skizzen, Tabellen und Rechnungen. Im Quiz und in der Probeklausur (`/klausur`). Theorie und Multiple Choice tippst du weiter im Chat.
+- Du musst nichts einrichten. Bei der ersten passenden Aufgabe fragt der Assistent einmal nach einem Tablet und legt dir dann
+  eine eigene, private Seite in deinem Claude-Konto an.
+- Ohne Tablet und in ChatGPT bleibt alles wie bisher: Papier und Foto.
+
 ## 1.4.0 – 2026-12-23
 
 **Neu: der Assistent auf Englisch, und am Mac als Beta.** Dazu Korrekturen aus einem kompletten Test mit einer frischen Kopie.

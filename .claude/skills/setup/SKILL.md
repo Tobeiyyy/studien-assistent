@@ -170,7 +170,11 @@ after) – otherwise ask the same as one plain message with numbered options, an
 5. Wiederholung am Anfang jedes Fachblocks: "Ca. 10 Min – Fehler, Vortag, ältere im Wechsel (Empfohlen)" /
    "Ca. 5 Min – nur Fehler und Vortag" / "Ca. 20 Min – alle bisherigen Themen" / "Keine Wiederholung"
 Then one open question in plain text: "Was nervt dich an KI-Tutoren oder Lern-Apps? (Darf auch 'nichts' sein.)"
-Write everything to `_assistant/memory/lernvorlieben.md` (frontmatter `name`, `description`, `metadata.type: user`;
+If the tools `mcp__claude-artifacts__*` exist (check with ToolSearch; never in ChatGPT), ask in the same message: "Hast du ein
+Tablet, am besten mit Stift? Dann bekommst du Aufgaben zum Zeichnen und Rechnen auf einem karierten Blatt, auf dem du direkt schreibst."
+Write the answer to `_assistant/config.json` as `"rechenblatt": {"tablet": true}` or `false`. The page itself is created with
+the first task for drawing or calculating (`/klausur`), nothing more to do here.
+Write everything else to `_assistant/memory/lernvorlieben.md` (frontmatter `name`, `description`, `metadata.type: user`;
 plus the language from above; only deviations from the defaults and the annoyances, each as a rule) and keep the line
 in `_assistant/memory/MEMORY.md`. Then say in one line what you will do differently because of their answers (nothing changed → skip this).
 Tell them it can be changed any time – just say "ab jetzt bitte …".
@@ -214,6 +218,7 @@ Also write the same overview to `ANLEITUNG.md` in this folder so they can reread
 - erklären, mit kleinen Beispielen, Schritt für Schritt
 - herausfinden, was in einer Prüfung wahrscheinlich drankommt (aktuelle Unterlagen vor alten Klausuren)
 - mit dir üben im Format der echten Prüfung, Probeklausuren schreiben und korrigieren – auch Fotos deiner Handschrift
+- (nur mit Tablet) Aufgaben zum Zeichnen und Rechnen auf dein Rechenblatt drucken: mit dem Stift lösen, auf Fertig tippen, ich korrigiere
 - Lernzettel und Lernpläne bis zum Prüfungstermin, Termine und Abgaben im Blick behalten
 - mir merken, wo du stehst, welche Fehler du machst und was bei dir funktioniert
 
