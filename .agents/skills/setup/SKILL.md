@@ -218,6 +218,7 @@ Also write the same overview to `ANLEITUNG.md` in this folder so they can reread
 - erklären, mit kleinen Beispielen, Schritt für Schritt
 - herausfinden, was in einer Prüfung wahrscheinlich drankommt (aktuelle Unterlagen vor alten Klausuren)
 - mit dir üben im Format der echten Prüfung, Probeklausuren schreiben und korrigieren – auch Fotos deiner Handschrift
+- dich auf deinem Abfrageblatt abfragen, am Handy, PC oder Tablet: Lückentexte, Begriffe, Bilder beschriften, Auswahlfragen
 - (nur mit Tablet) Aufgaben zum Zeichnen und Rechnen auf dein Rechenblatt drucken: mit dem Stift lösen, auf Fertig tippen, ich korrigiere
 - Lernzettel und Lernpläne bis zum Prüfungstermin, Termine und Abgaben im Blick behalten
 - mir merken, wo du stehst, welche Fehler du machst und was bei dir funktioniert

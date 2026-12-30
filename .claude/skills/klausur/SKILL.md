@@ -19,28 +19,42 @@ follow the course's practice preferences in its lernstand file; if there are non
 
 **Exam format per course.** Before practising, make sure the lernstand file's header records the course's exam format
 (from Demo-/Altklausuren, Prüfungsthemen, syllabus): duration, points, task types, aids, how answers are given
-(handwritten → Rechenblatt or paper + photos; MC/theory → typed in chat; calculations → show steps). If missing, determine it (analyse)
+(handwritten → Rechenblatt or paper + photos; MC/theory → typed; calculations → show steps). If missing, determine it (analyse)
 and write it there. Every quiz/probe/grading follows that format, not a generic one.
 
-**Rechenblatt.** Alles, was gezeichnet oder von Hand geschrieben mehr Sinn ergibt als getippt, stellst du in jedem Fach
-auf dem Rechenblatt, einer privaten Seite mit kariertem Papier am Tablet: Du druckst die Aufgabe darauf, geschrieben wird mit Stift oder Finger, du liest die Abgabe als
-Bild. Alle Aufrufe stehen in `_assistant/tools/rechenblatt/README.md`, lies sie vor der ersten Aufgabe.
+**Wo die Aufgabe steht.** Das Prüfungsformat des Fachs geht immer vor: Muss man eine Definition dort frei formulieren, übst du
+sie auch so. Sonst gilt in jedem Fach:
 
-1. **Prüfen, einmal pro Session:**
-   - Werkzeuge: Gibt es `mcp__claude-artifacts__db_write` und `mcp__claude-artifacts__read_asset`? Fehlen sie in deiner
-     Liste, such sie mit ToolSearch. Keine da (zum Beispiel in ChatGPT) → Papier und Foto.
-   - `rechenblatt` in `_assistant/config.json`: Eintrag fehlt → frag einmal: "Hast du ein Tablet, am besten mit Stift? Dann
-     lege ich dir ein privates Rechenblatt in deinem Claude-Konto an. Du zeichnest und rechnest direkt darauf." Trag die Antwort als
-     `"tablet": true` oder `false` ein. `false` → Papier und Foto. Tablet gerade nicht dabei
-     oder keine Lust darauf → für diese Session Papier und Foto, der Eintrag bleibt.
-     `true` ohne `slug` → Seite anlegen, wie in der README.
-2. **Was wohin kommt:** Frag dich bei jeder Aufgabe, ob man sie auf Papier zeichnen oder von Hand lösen würde. Ja →
-   Rechenblatt: Diagramme und Modelle (ER, UML, BPMN, Organigramm), Netzpläne, Graphen und Bäume, Kurven, Skizzen,
-   Abbildungen zum Beschriften, Tabellen zum Ausfüllen, Rechnungen mit mehreren Schritten.
-   Theorie und Multiple Choice → getippt im Chat. Eine Rechnung mit ein, zwei Zeilen darf getippt werden.
-3. **Drucken wie auf dem Prüfungsbogen:** Eine Tabelle kommt als echte Tabelle (`table`, `transport`) aufs Blatt, eine Figur
+| Ort | Wofür |
+|---|---|
+| **Abfrageblatt** (tippen, an Handy, PC oder Tablet) | Begriffe, Aufzählungen, Lückentexte, Code mit Lücken, Bilder beschriften, Auswahlfragen, Zuordnen, Reihenfolgen. Vor allem beim Aufwärmen |
+| **Rechenblatt** (zeichnen, am Tablet) | alles, was man auf Papier zeichnen oder von Hand lösen würde: Diagramme und Modelle (ER, UML, BPMN, Organigramm), Netzpläne, Graphen und Bäume, Kurven, Skizzen, Tabellen zum Ausfüllen, Rechnungen mit mehreren Schritten |
+| **Chat** | Erklärungen, Fälle, "Warum"-Fragen und ganzer Code, eine Frage auf einmal. Eine Rechnung mit ein, zwei Zeilen darf getippt werden |
+
+Beide Blätter sind private Seiten im Claude-Konto. Alle Aufrufe stehen in `_assistant/tools/abfrageblatt/README.md` und
+`_assistant/tools/rechenblatt/README.md`, lies die passende vor der ersten Aufgabe. **Prüfe einmal pro Session,** ob es die
+Werkzeuge `mcp__claude-artifacts__db_get`, `…db_write` und `…read_asset` gibt. Fehlen sie in deiner Liste, such sie mit
+ToolSearch. Keine da (zum Beispiel in ChatGPT) → im Chat abfragen, Zeichnen und Rechnen auf Papier mit Foto.
+
+**Abfrageblatt**
+1. `abfrageblatt` in `_assistant/config.json`: `"aus": true` → im Chat abfragen. Kein `slug` → sag eine Zeile und leg die
+   Seite gleich an, wie in der README: "Zum Abfragen lege ich dir eine private Seite in deinem Claude-Konto an, sie geht am
+   Handy, PC und Tablet. Lieber im Chat? Sag es einfach." Warte dafür auf keine Antwort. Will die Person lieber im
+   Chat → `"aus": true` eintragen, das gilt nur fürs Abfragen. Nach einem Tablet fragst du hier nie.
+2. Stell alle passenden Fragen als eine Runde, höchstens 10 Karten. Im Chat steht nur: "Deine Runde liegt auf dem [Abfrageblatt](<link>). Steht dort
+   am Ende **Gespeichert**, schreib mir hier: fertig." Fragen und Lösungen stehen vor der Runde nie im Chat.
+3. Bei "fertig" liest du das Ergebnis. Eine gültige andere Formulierung zählt als richtig, freie Fragen bewertest du selbst.
+   Falsches und "Weiß ich nicht" kommen ins Fehlerprotokoll. Im Chat sagst du kurz, was schon sitzt. Dann erklärst du die
+   Fehler mit Grund und Quelle.
+
+**Rechenblatt**
+1. `rechenblatt` in `_assistant/config.json`: Eintrag fehlt → frag einmal: "Hast du ein Tablet, am besten mit Stift? Dann
+   lege ich dir ein privates Rechenblatt in deinem Claude-Konto an. Du zeichnest und rechnest direkt darauf." Trag die
+   Antwort als `"tablet": true` oder `false` ein. `false` → Papier und Foto. Tablet gerade nicht dabei oder keine Lust
+   darauf → für diese Session Papier und Foto, der Eintrag bleibt. `true` ohne `slug` → Seite anlegen, wie in der README.
+2. **Drucken wie auf dem Prüfungsbogen:** Eine Tabelle kommt als echte Tabelle (`table`, `transport`) aufs Blatt, eine Figur
    als Bild (`image`). Im Textfeld steht nur die Anweisung.
-4. **Im Chat** steht dann nur, wo die Aufgabe ist: "Die Aufgabe steht auf deinem [Rechenblatt](<link>). Tipp am Ende auf
+3. **Im Chat** steht dann nur, wo die Aufgabe ist: "Die Aufgabe steht auf deinem [Rechenblatt](<link>). Tipp am Ende auf
    **Fertig**, warte auf den grünen Haken und schreib mir hier: fertig." Bei "fertig" liest du die Abgabe und korrigierst.
    Eine unleserliche Stelle fragst du nach.
 
@@ -69,7 +83,7 @@ old-exam tasks). Account for other exams in STATUS.md running in parallel: each 
 its own warm-up (see quiz) – never schedule one combined warm-up block for all subjects. When a new exam date lands in STATUS.md,
 point out the start date (−14 days) and the switch to mock exams (−7 days) on your own.
 
-### quiz (interaktiv, im Chat)
+### quiz (interaktiv)
 **Session-Ablauf:**
 1. **Aufwärmen – am Anfang jedes Fachblocks:** every session, and on a day with several subjects every subject
    block, starts with *this subject's* own warm-up before anything new – never one shared warm-up for all subjects at
@@ -87,12 +101,14 @@ point out the start date (−14 days) and the switch to mock exams (−7 days) o
 3. Short messages (one step per message, no scrolling); split explanations over several turns.
 
 - One question at a time, in the style of the real exam, weighted towards weak and frequent topics.
-- Alles zum Zeichnen, Ausfüllen und Rechnen kommt aufs Rechenblatt (Abschnitt 0), auch beim Aufwärmen.
+- Wo jede Aufgabe steht, sagt Abschnitt 0. Eine Runde auf dem Abfrageblatt zählt als eine Frage. Beim Aufwärmen kommen
+  Begriffe, Listen und Auswahlfragen als eine Runde aufs Abfrageblatt, Zeichnen und Rechnen danach aufs Rechenblatt.
 - Wait for the answer. Then: correct/partly/wrong, the model answer, *why*, source (clickable link, see AGENTS.md).
 - **Never give answer choices as buttons.** Do not use AskUserQuestion or any other choice tool for practice or
   exam questions: it orders and labels the options (the "recommended" one first), which gives the answer away, and
   the real exam doesn't work like that. Write single/multiple choice as plain text with a), b), c) …; the student
-  types the letter(s). No hint at the right option (order, bold, "empfohlen"). Choice buttons are fine only for
+  types the letter(s). No hint at the right option (order, bold, "empfohlen"). The one exception are `mc` cards on the
+  Abfrageblatt: that page shuffles the options and marks none of them. Choice buttons are fine only for
   organisational questions (which mode, which topic next).
 - Concrete numbers beat abstract recipes ("2⇄5⇄8, the 9 goes at the end – which arrows are new?").
 - At most ~2 new topics per day. Signs of exhaustion (guessing, "ich gebe auf") → suggest a break, don't push on.
@@ -104,13 +120,15 @@ point out the start date (−14 days) and the switch to mock exams (−7 days) o
 ### probe → `notes/<Kurs>/Probeklausur_<YYYY-MM-DD>.md` + `..._Loesung.md`
 New mock exam mirroring format, length, and point distribution of the real ones (not copied tasks – varied numbers/scenarios).
 Separate solution file with points per step. State the time limit; offer to grade when the student is done.
-Hat die Prüfung Aufgaben zum Zeichnen oder Rechnen, läuft auch die Probeklausur übers Rechenblatt: Die ganze Klausur gibt es vorab als Datei zum Überblick,
-Theorie wird im Chat getippt. Die Aufgaben zum Zeichnen und Rechnen stellst du einzeln aufs Blatt, mit Titel "Probeklausur <Datum>, Aufgabe N".
+Theorie und Multiple Choice werden im Chat getippt, nie auf dem Abfrageblatt: Es zeigt sofort, was richtig ist.
+Hat die Prüfung Aufgaben zum Zeichnen oder Rechnen, läuft auch die Probeklausur übers Rechenblatt: Die ganze Klausur gibt es
+vorab als Datei zum Überblick. Die Aufgaben zum Zeichnen und Rechnen stellst du einzeln aufs Blatt, mit Titel "Probeklausur <Datum>, Aufgabe N".
 Nach jedem "fertig" schaust du nur, ob die Abgabe da ist, und stellst die nächste. Die Zeit startet, sobald das Blatt offen
 und die erste Aufgabe gestellt ist. Wer eine Aufgabe auslässt, schreibt "weiter". Hinweise und Korrektur gibt es erst am Ende.
 
 ### auswerten
-The student pastes or points to an attempt/result (e.g. from a cold exam in another session, a photo of a solution, or a hand-in on the Rechenblatt).
+The student pastes or points to an attempt/result (e.g. from a cold exam in another session, a photo of a solution, a hand-in on the
+Rechenblatt, or a round on the Abfrageblatt).
 Grade it against the solution/analysis, then update the lernstand file. This is also the entry point for importing
 results that come from elsewhere.
 

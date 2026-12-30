@@ -115,6 +115,18 @@ kommen – GitHub-Repos holt er selbst, sonst legst du die Dateien in den Ordner
 geteilt wird (Google Drive, OneDrive, Discord, WhatsApp). Frag ältere Semester oder deine Jahrgangsgruppe. Dann
 einfach in den Ordner `Altklausuren` kopieren und `/sync` tippen.
 
+### Abfrageblatt: abfragen lassen am Handy, PC oder Tablet
+
+Mit Claude übst du Begriffe, Lückentexte, Code mit Lücken, Bilder zum Beschriften und Auswahlfragen auf einer eigenen Seite im
+Browser, zum Beispiel beim Aufwärmen:
+
+1. Bei der ersten passenden Runde legt dir Claude dein Abfrageblatt an und schickt dir den Link. Er bleibt immer gleich.
+2. Öffne ihn auf einem Gerät deiner Wahl. Melde dich dort mit demselben Claude-Konto an.
+3. Du siehst nach jeder Karte, ob es stimmt. Falsche Karten kommen am Ende nochmal.
+4. Steht am Ende „Gespeichert“, schreib im Chat „fertig“. Claude schaut sich deine Fehler an und merkt sie sich.
+
+Du willst lieber im Chat abgefragt werden? Sag es einfach. In ChatGPT läuft die Abfrage immer im Chat.
+
 ### Rechenblatt: zeichnen und rechnen am Tablet
 
 Mit Claude und einem Tablet löst du alles, was gezeichnet mehr Sinn ergibt als getippt, auf einem karierten Blatt im
@@ -139,9 +151,9 @@ Du hast später doch ein Tablet? Sag einfach „ich habe jetzt ein Tablet“.
 ## Datenschutz
 
 Dein Moodle-Zugang wird nur auf deinem PC gespeichert (nicht im Studienordner) und nie an Claude gezeigt. Claude liest
-nur die Dateien in diesem Ordner, mit denen er gerade arbeitet. Dein Rechenblatt ist eine private Seite in deinem
-Claude-Konto. Aufgaben und Abgaben darauf liegen bei Claude und sind nur für dich sichtbar, solange du die Seite nicht
-teilst. Updates kommen nur von
+nur die Dateien in diesem Ordner, mit denen er gerade arbeitet. Dein Abfrageblatt und dein Rechenblatt sind private
+Seiten in deinem Claude-Konto. Aufgaben und Antworten darauf liegen bei Claude und sind nur für dich sichtbar, solange du
+die Seiten nicht teilst. Updates kommen nur von
 github.com/Tobeiyyy/studien-assistent und werden nie ohne dein Ja installiert.
 
 ## Update

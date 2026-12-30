@@ -23,7 +23,7 @@ passenden Aufgabe an.
 Zusätzliche Werkzeuge: `select:mcp__claude-artifacts__publish_files,mcp__claude-artifacts__read_declaration,mcp__claude-artifacts__declare_capabilities`.
 
 1. Sag in einer Zeile, was kommt: "Ich lege dir jetzt eine private Seite in deinem Claude-Konto an. Bitte erlauben."
-2. Lies `index.html` einmal ganz. Der Server verlangt das vor dem Hochladen.
+2. Lies `index.html` einmal ganz, wenn nötig in mehreren Teilen. Der Server verlangt das vor dem Hochladen.
 3. Hochladen:
    `publish_files {"title": "Rechenblatt", "icon": "notebook", "files": [{"as": "index.html", "path": "<voller Pfad>/_assistant/tools/rechenblatt/index.html"}]}`
 4. `slug` und `url` aus der Antwort sofort in `config.json` eintragen. So entsteht keine zweite Seite, wenn die Session abbricht.

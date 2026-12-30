@@ -2,17 +2,20 @@
 
 Jede Version steht auch unter https://github.com/Tobeiyyy/studien-assistent/releases – von dort holt `/update` sie.
 
-## 1.5.0 – 2026-12-29
+## 1.5.0 – 2026-12-30
 
-**Neu: das Rechenblatt. Wer ein Tablet hat, kann jetzt direkt darauf zeichnen und rechnen.** Der Assistent druckt die Aufgabe
-auf kariertes Papier, mit Tabellen und Bildern wie auf dem Prüfungsbogen. Du schreibst direkt hinein und tippst auf **Fertig**.
-Er liest deine Handschrift und korrigiert.
+**Neu: zwei Blätter zum Üben, das Abfrageblatt und das Rechenblatt.** Beide sind private Seiten in deinem Claude-Konto. Der
+Assistent stellt die Aufgaben darauf, liest deine Antworten und korrigiert.
 
-- Für alles, was gezeichnet mehr Sinn ergibt als getippt, in jedem Fach: Diagramme und Modelle (ER, UML, BPMN), Netzpläne,
-  Skizzen, Tabellen und Rechnungen. Im Quiz und in der Probeklausur (`/klausur`). Theorie und Multiple Choice tippst du weiter im Chat.
-- Du musst nichts einrichten. Bei der ersten passenden Aufgabe fragt der Assistent einmal nach einem Tablet und legt dir dann
-  eine eigene, private Seite in deinem Claude-Konto an.
-- Ohne Tablet und in ChatGPT bleibt alles wie bisher: Papier und Foto.
+- **Abfrageblatt:** Lückentexte, Begriffe, Code mit Lücken, Bilder beschriften, Auswahlfragen, Zuordnen und Reihenfolgen. Du
+  siehst nach jeder Karte, ob es stimmt. Falsche Karten kommen am Ende nochmal. Geht am Handy, PC und Tablet.
+- **Rechenblatt:** Wer ein Tablet hat, kann direkt auf kariertem Papier zeichnen und rechnen. Für alles, was gezeichnet mehr
+  Sinn ergibt als getippt: Diagramme und Modelle (ER, UML, BPMN), Netzpläne, Skizzen, Tabellen und Rechnungen. Der Assistent
+  liest deine Handschrift, auch in der Probeklausur.
+- Du musst nichts einrichten. Der Assistent legt dir jede Seite an, sobald die erste passende Aufgabe kommt. Fürs Rechenblatt
+  fragt er vorher einmal nach einem Tablet.
+- Erklärungen und "Warum"-Fragen bleiben im Chat. Willst du auch lieber im Chat abgefragt werden, sag es einfach.
+- Ohne Tablet zeichnest und rechnest du wie bisher auf Papier und schickst ein Foto. In ChatGPT bleibt alles wie bisher.
 
 ## 1.4.0 – 2026-12-23
 

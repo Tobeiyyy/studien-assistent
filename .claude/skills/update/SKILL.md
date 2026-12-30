@@ -42,6 +42,7 @@ in `_assistant/RULES.md` (updated by /update) and `AGENTS.md` only holds the per
 - In one line: start a **new session** in this folder (in ChatGPT: a new chat in the project), so the new version is
   loaded – this session still runs on the old instructions.
 - If `update.py` said the Moodle hook was moved, mention it in one line (nothing for them to do).
-- Only if the changes name a new Rechenblatt page **and** `rechenblatt` in `_assistant/config.json` has a `slug`: upload the
-  page again as in `_assistant/tools/rechenblatt/README.md`, last section. An update replaces the template only, never
-  the student's own page.
+- Only if the changes name a new Rechenblatt or Abfrageblatt page **and** its entry (`rechenblatt`, `abfrageblatt`) in
+  `_assistant/config.json` has a `slug`: upload that page again as in the last section of its README
+  (`_assistant/tools/rechenblatt/` or `_assistant/tools/abfrageblatt/`). An update replaces the templates only, never the
+  student's own pages.

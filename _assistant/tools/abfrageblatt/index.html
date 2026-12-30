@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Abfrageblatt</title>
+<meta name="claude:search" content="Ein ruhiges Übungsblatt zum Tippen. Immer eine Karte auf dem Bildschirm: Lückentext, Code mit Lücken, Bild beschriften, Auswahl, Zuordnen, Reihenfolge oder eine freie Frage. Nach dem Prüfen steht da, was stimmt, mit Erklärung. Was nicht gesessen ist, kommt am Ende der Runde nochmal. Das Ergebnis wird von selbst gespeichert. Auch: Quiz, Karteikarten, Lerntrainer, Lückentext.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191d);--ink:light-dark(#15181e,#eceef2);--leise:light-dark(#5b6270,#a4abb8);--linie:light-dark(#d9dde4,#33373f);--rand:light-dark(#858d9b,#767e8c);--tipp:light-dark(#eef0f4,#262a31);--blau:light-dark(#1f3fbf,#8fa6ff);--aufblau:light-dark(#fff,#0f1530);--rot:light-dark(#b3261e,#ff9d94);--rotf:light-dark(#fdeceb,#3a2020);--gut:light-dark(#17663a,#7fd6a0);--gutf:light-dark(#e6f4ea,#1b3325)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+/* Der Fuß klebt direkt unter dem Inhalt. So liegen Feld und Prüfen auch dann beisammen, wenn die Tastatur aufgeht. */
+#app{position:absolute;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column}
+header,main,footer{width:100%;max-width:752px;margin:0 auto;padding-inline:16px;flex:none}
+main{flex:0 1 auto;overflow:auto;overscroll-behavior:contain;padding-block:4px 16px}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--tipp);border:0;border-radius:10px;min-height:48px;padding:8px 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.opt:has(:focus-visible){outline:3px solid var(--blau);outline-offset:1px}
+[tabindex="-1"]{outline:none}
+.haupt{background:var(--blau);color:var(--aufblau)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+header{padding-block:10px 8px}
+#kopf{display:flex;align-items:center;gap:12px;min-height:30px;font-size:15px;color:var(--leise)}
+#titel{flex:1;margin:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zahl{flex:none;font-variant-numeric:tabular-nums}
+#stand{flex:none;display:flex;align-items:center;gap:6px;min-height:0;padding:4px 0;background:none;font-size:14px;font-weight:400;cursor:default}
+#stand svg,#stand i{width:16px;height:16px;border-width:2.5px}
+#stand.fehler{color:var(--rot);font-weight:600;cursor:pointer;text-decoration:underline;min-height:44px;margin-block:-10px}
+#strich{height:4px;margin-top:8px;border-radius:2px;background:var(--linie);overflow:hidden}
+#strich i{display:block;height:100%;width:0;background:var(--blau);border-radius:2px;transition:width .3s}
+#neu{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--tipp);font-size:16px}
+#neu p{flex:1;margin:0}#neu button{min-height:44px;flex:none}
+
+h1{margin:12px 0 12px;font-size:21px;line-height:1.35;font-weight:650;white-space:pre-line;overflow-wrap:anywhere}
+.leise{color:var(--leise);font-size:16px;margin:8px 0;white-space:pre-line;overflow-wrap:anywhere}
+.lt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.75;font-size:18px;margin:0}
+.lt.code{font:16px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;overflow-wrap:normal;padding:6px 14px;border-radius:12px;background:var(--tipp);tab-size:4}
+input.f,textarea{font-size:18px;background:var(--bg);border:1.5px solid var(--rand);border-radius:8px;padding:0 10px;height:44px;max-width:100%}
+.lt input{display:inline-block;width:9.5em;vertical-align:middle;margin:0 4px 0 2px}
+.lt.code input{font:16px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;height:38px;width:8ch;padding:0 6px;margin-block:3px}
+input::placeholder{color:var(--leise);opacity:1}
+textarea{width:100%;min-height:120px;height:auto;padding:10px 12px;line-height:1.5;resize:none;display:block}
+.gut{border-color:var(--gut)!important;background:var(--gutf)!important}
+.schlecht{border-color:var(--rot)!important;background:var(--rotf)!important}
+.marke{display:inline-block;vertical-align:middle;color:var(--gut)}.marke.x{color:var(--rot)}
+.marke svg{display:block;width:20px;height:20px}
+.zeile{display:grid;gap:4px;margin:0 0 12px}.zeile span{font-size:16px;color:var(--leise)}.zeile input{width:100%}
+
+.rahmen{overflow:auto;border-radius:10px;overscroll-behavior:contain}
+.buehne{position:relative;width:100%;max-width:max(280px,calc(58vh*var(--r,1.4)));margin:0 auto;background:#fff}
+.rahmen.gross .buehne{width:200%;max-width:none}
+.buehne img{display:block;width:100%;height:auto}
+.buehne.fehlt{aspect-ratio:1.4;border:1.5px dashed var(--rand);color:#15181e}
+.buehne.fehlt img{display:none}
+.kasten{position:absolute;min-height:28px;min-width:28px;padding:0 2px;display:flex;align-items:center;justify-content:center;border:2px solid #15181e;border-radius:5px;background:#fff!important;color:#15181e;font-size:16px;font-weight:650;line-height:1.05;text-align:center;overflow-wrap:anywhere}
+.kasten span{max-width:100%;max-height:100%;overflow:hidden}
+.kasten::after{content:"";position:absolute;inset:-8px}
+.kasten.leer{color:#5b6270;font-weight:500}
+.kasten.an{border-color:#1f3fbf;box-shadow:0 0 0 3px #1f3fbf;z-index:2}
+.kasten.gut{background:#d5f0de!important;border-color:#17663a!important}.kasten.schlecht{background:#fbdcd9!important;border-color:#b3261e!important}
+.klein{min-height:44px;font-size:15px;background:none;color:var(--blau);padding:4px 0}
+
+.opt{display:flex;align-items:center;gap:12px;min-height:52px;margin:0 0 8px;padding:10px 14px;border:1.5px solid var(--linie);border-radius:12px;cursor:pointer;overflow-wrap:anywhere}
+.opt:has(:checked){border-color:var(--blau);background:var(--tipp)}
+.opt input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--blau)}
+.opt span{flex:1;white-space:pre-line}.opt em{font-style:normal;font-size:15px;font-weight:650;flex:none;color:var(--gut)}.opt em.x{color:var(--rot)}
+fieldset{border:0;margin:0;padding:0}
+
+.paar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;align-items:center;margin:0 0 8px;overflow-wrap:anywhere;line-height:1.35}
+.paar.folge{grid-template-columns:28px minmax(0,1fr)}
+.platz{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:48px;background:var(--bg);border:1.5px dashed var(--rand);font-weight:500;line-height:1.3;padding:8px 12px;overflow-wrap:anywhere}
+.platz.voll{border-style:solid}
+.platz.an{border:2px solid var(--blau);padding:7.5px 11.5px;background:var(--tipp)}
+.platz:disabled{color:inherit;cursor:default}
+#wahl{display:flex;flex-wrap:wrap;gap:8px;max-height:34vh;overflow:auto;padding:2px}
+#wahl button{border:1.5px solid var(--rand);background:var(--bg);font-weight:500;line-height:1.3;min-height:46px;text-align:left;overflow-wrap:anywhere}
+#wahl .weg{order:1;opacity:.55;border-style:dashed}
+
+#fazit{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--tipp)}
+#fazit h2{display:flex;align-items:center;gap:8px;margin:0;font-size:19px;line-height:1.3}
+#fazit.r h2{color:var(--gut)}#fazit.r{background:var(--gutf)}
+#fazit h2 small{font-size:15px;font-weight:400;color:var(--leise)}
+#fazit ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+#fazit li{overflow-wrap:anywhere;white-space:pre-line}#fazit li b{font-weight:650}#fazit li span{color:var(--leise)}#fazit .du{margin-left:12px}
+#fazit p{margin:10px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+#fazit .quelle{font-size:15px;color:var(--leise)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em;white-space:pre-wrap}
+
+footer{display:grid;gap:8px;padding-block:10px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--linie)}
+#tippzeile{margin:0;font-size:16px;overflow-wrap:anywhere;white-space:pre-line}
+#feld{display:flex;gap:8px;align-items:center}
+#feld b{flex:none;min-width:36px;height:44px;padding:0 8px;display:grid;place-items:center;border-radius:8px;background:var(--blau);color:var(--aufblau)}
+#feld input{flex:1;width:100%}
+#knoepfe{display:flex;gap:8px}
+#knoepfe button{flex:0 1 auto;padding-inline:12px}#knoepfe .haupt{flex:1 1 0}
+#hinweis{margin:0;font-size:16px;color:var(--leise)}
+
+#still{padding-top:12vh;text-align:center}#still p{max-width:34ch;margin:16px auto}
+.kreis{display:inline-block;width:36px;height:36px;border:4px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;border-radius:50%;animation:dreh .9s linear infinite}
+@keyframes dreh{to{transform:rotate(360deg)}}@keyframes puls{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.kreis{animation:puls 2s ease-in-out infinite}#strich i{transition:none}}
+#speicher{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px 18px;border-radius:14px;background:var(--tipp);font-size:19px;font-weight:600;line-height:1.35}
+#speicher p{margin:0;white-space:pre-line;flex:1}
+#speicher>svg,#speicher>i{width:34px;height:34px;flex:none}
+#speicher.ja{background:#17663a;color:#fff}
+#speicher.nein{background:#9d1c15;color:#fff;flex-wrap:wrap}#speicher.nein p{flex:1 1 200px}#speicher.nein button{background:#fff;color:#15181e}
+#liste{margin:6px 0 12px;padding:0;list-style:none}#liste li{padding:10px 0;border-top:1px solid var(--linie);overflow-wrap:anywhere}
+.eng header{padding-block:4px}.eng #strich{display:none}.eng footer{padding-block:6px}.eng h1{margin-block:4px 8px;font-size:18px}.eng #wahl{max-height:26vh}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="oben" hidden>
+    <div id="kopf"><p id="titel"></p><span id="zahl"></span><button id="stand" type="button" hidden></button></div>
+    <div id="strich" aria-hidden="true"><i></i></div>
+    <div id="neu" role="status" hidden><p>Eine neue Aufgabe ist da.</p><button id="neuja" type="button">Dorthin wechseln</button></div>
+  </header>
+  <main id="mitte" tabindex="-1"></main>
+  <footer id="unten" hidden></footer>
+</div>
+<script>
+{
+/* Gespeicherte Daten (db):
+   aufgabe/aktuell     {id?, title, text?, karten:[...]}   schreibt der Tutor, Form siehe README
+   ergebnis/<runde>    Ergebnis einer Runde                schreibt diese Seite nach jeder Karte
+   ergebnis/letzte     Kopie der zuletzt bearbeiteten Runde
+   Alles aus db ist Text und kommt nur über textContent auf die Seite. */
+const $ = id => document.getElementById(id);
+const el = (art, eig = {}, ...kinder) => {
+  const e = document.createElement(art);
+  for (const [k, v] of Object.entries(eig)) if (v !== undefined && v !== null) k in e && k !== 'role' && k !== 'autocorrect' ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kinder.filter(k => k !== null && k !== undefined && k !== false && k !== ''));
+  return e;
+};
+
+/* ---------- Prüfen (reine Funktionen) ---------- */
+const wort = v => v === null || v === undefined || typeof v === 'object' ? '' : String(v);
+const liste = v => Array.isArray(v) ? v : v === null || v === undefined || v === '' ? [] : [v];
+const glatt = s => {
+  const g = wort(s).normalize('NFKC').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[„“”«»]/g, '"').replace(/[‚‘’`´]/g, "'").replace(/[‐‑‒–—−]/g, '-').replace(/\s+/g, ' ').trim();
+  return g.replace(/^["'(]+|["').,;:!?]+$/g, '').trim() || g;
+};
+const TRENNER = /[\s\-_/]+/, ARTIKEL = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|the|an|a) (?=.)/;
+const woerter = s => s.split(TRENNER).filter(Boolean);
+const eng = s => s.replace(/[\s\-_/.,'"()]+/g, '');
+const ziffern = s => (s.match(/\d+/g) || []).map(z => z.replace(/^0+(?=\d)/, '')).join('|');
+
+// Tippfehler: gewichtete Editierdistanz. Billig ist nur, was beim Tippen wirklich passiert (Nachbartaste, Dreher, Doppelbuchstabe).
+const REIHEN = ['qwertzuiop', 'asdfghjkl', 'yxcvbnm'], NAH = new Set();
+REIHEN.forEach((r, i) => [...r].forEach((c, j) => { for (const n of [r[j + 1], REIHEN[i + 1]?.[j], REIHEN[i + 1]?.[j - 1]]) if (n) NAH.add(c + n).add(n + c); }));
+const KLANG = /^(fv|vf|vw|wv|kc|ck|sz|zs|zc|cz|iy|yi)$/, HART = /^(dt|td|bp|pb|gk|kg)$/, VOKAL = /[aeiou]/;
+const VERWECHSELT = new Set(['leistung leitung', 'ordner order']);   // echte Wörter, die sonst als Tippfehler durchgingen
+function tippkosten(a, b) {   // a: richtig, b: getippt
+  const n = a.length, D = Array.from({length: n + 1}, () => []);
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= b.length; j++) {
+    if (!i && !j) { D[0][0] = 0; continue; }
+    const x = a[i - 1], y = b[j - 1]; let k = 99;
+    if (i) k = Math.min(k, D[i - 1][j] + (x === a[i - 2] || x === a[i] ? 1 : i <= 3 || n < 6 ? 3 : 1));
+    if (j) k = Math.min(k, D[i][j - 1] + (j > 1 && y === b[j - 2] ? 1 : i < 3 ? 3 : NAH.has(y + b[j - 2]) || NAH.has(y + b[j]) || (i === n && /[ens]/.test(y)) ? 1 : 2));
+    if (i && j) k = Math.min(k, D[i - 1][j - 1] + (x === y ? 0 : i <= 3 || i === n ? 3 : NAH.has(x + y) || KLANG.test(x + y) || (n >= 8 && HART.test(x + y)) ? 1 : VOKAL.test(x) && VOKAL.test(y) ? 2 : 3));
+    if (i > 1 && j > 1 && x === b[j - 2] && a[i - 2] === y && x !== y) k = Math.min(k, D[i - 2][j - 2] + (i === 2 ? 3 : 1));
+    D[i][j] = k;
+  }
+  return D[n][b.length];
+}
+function fastGleich(z, g, original) {   // z richtig, g getippt, beide glatt
+  const a = woerter(z), b = woerter(g), roh = woerter(wort(original).trim());
+  if (a.length !== b.length || ziffern(z) !== ziffern(g)) return false;
+  let summe = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === b[i]) continue;
+    const n = a[i].length, kuerzel = roh.length === a.length && /^[A-ZÄÖÜ0-9]{2,}$/.test(roh[i].replace(/[.,;:!?"'()]/g, ''));
+    if (n < 5 || kuerzel || /\d/.test(a[i]) || VERWECHSELT.has(a[i] + ' ' + b[i]) || VERWECHSELT.has(b[i] + ' ' + a[i])) return false;
+    const k = tippkosten(a[i], b[i]);
+    if (k > (n < 10 ? 1 : 2)) return false;
+    summe += k;
+  }
+  return summe <= 2;
+}
+
+const EINHEIT = {'€': 'euro', eur: 'euro', prozent: '%'};
+const WEGLASSBAR = /^(%|euro|\$|kg|g|mg|t|km|m|cm|mm|l|ml|h|min|s|ms|std|kb|mb|gb|tb|bit|byte|bytes|°c|stueck|stk|sekunden?|minuten?|stunden?|tagen?|tag|wochen?|monat|monaten?|jahr|jahren?)$/;
+function zahl(roh, streng) {   // {werte, einheit} oder null. Bei "1.500" sind 1500 und 1,5 möglich, für die richtige Antwort gilt 1500.
+  if (typeof roh === 'number') return {werte: [roh], einheit: ''};
+  const m = wort(roh).replace(/[−–]/g, '-').replace(/\s+/g, ' ').trim().match(/^(€|eur|euro|\$)? ?([+-]? ?\d(?:[\d.,']|[ ](?=\d))*) ?(.*)$/i);
+  if (!m || /\d/.test(m[3]) || (/[.,]$/.test(m[2]) && m[3])) return null;
+  const s = m[2].replace(/ (?=\d)/g, "'").replace(/^([+-])'/, '$1').replace(/[.,]$/, ''), k = s.replace(/^[+-]/, ''), minus = s[0] === '-' ? -1 : 1, w = [];
+  if (/^\d{1,3}(\.\d{3})+$/.test(k) && k[0] !== '0') w.push(k.replace(/\./g, ''));
+  if (/^\d{1,3}('\d{3})+([.,]\d+)?$/.test(k)) w.push(k.replace(/'/g, '').replace(',', '.'));
+  if (/^\d{1,3}(\.\d{3})+,\d+$/.test(k)) w.push(k.replace(/\./g, '').replace(',', '.'));
+  if (/^\d{1,3}(,\d{3})+\.\d+$/.test(k)) w.push(k.replace(/,/g, ''));
+  if (/^\d+([.,]\d+)?$/.test(k)) w.push(k.replace(',', '.'));
+  if (!w.length || (streng && /^0\d/.test(k))) return null;
+  const e = glatt(m[3] || m[1] || '');
+  return {werte: w.map(x => minus * +x), einheit: EINHEIT[e] || e};
+}
+const codeform = s => wort(s).replace(/[„“”]/g, '"').replace(/[‚‘’]/g, "'").split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/)
+  .map((t, i) => i % 2 ? t : t.replace(/\s+/g, ' ').replace(/ (?![\w$])|(?<![\w$]) /g, '')).join('').trim();
+
+// Vergleicht mit einer erlaubten Antwort: null = falsch, '' = richtig, Text = richtig mit Hinweis.
+function passt(v, a, o = {}) {
+  const A = wort(a).trim(), V = wort(v).trim(); if (!V) return null;
+  if (o.streng) return V === A ? '' : null;
+  if (o.code) return codeform(V) === codeform(A) ? '' : null;
+  const g = glatt(V), z = glatt(A), schreib = 'Schreibweise: ' + A;
+  if (g === z && !(typeof a === 'number')) return '';
+  const Z = zahl(a, true);
+  if (Z) {
+    const G = zahl(V); if (!G) return null;
+    if (!G.werte.some(w => Math.abs(w - Z.werte[0]) <= (o.toleranz || 0) + 1e-9 * Math.max(1, Math.abs(w)))) return null;
+    if (G.einheit === Z.einheit) return '';
+    if (!Z.einheit || (!G.einheit && WEGLASSBAR.test(Z.einheit))) return (Z.einheit ? 'Mit Einheit: ' : 'Schreibweise: ') + A;
+    return fastGleich(Z.einheit, G.einheit, Z.einheit) ? '' : null;
+  }
+  const og = g.replace(ARTIKEL, ''), oz = z.replace(ARTIKEL, '');
+  if (og !== g && oz === z && og === z) return '';
+  if (o.fremd?.has(g) || o.fremd?.has(og)) return null;   // steht in dieser Aufgabe für etwas anderes
+  if (eng(g) && eng(g) === eng(z) && ziffern(g) === ziffern(z)) return schreib;
+  if (oz !== z && og === g && (g === oz || fastGleich(oz, g, woerter(A).slice(1).join(' ')))) return schreib;
+  return fastGleich(z, g, A) || (og !== g && oz === z && fastGleich(z, og, A)) ? schreib : null;
+}
+function besteAntwort(v, f, k) {
+  let hin = null;
+  for (const a of f.antworten) {
+    const r = passt(v, a, {streng: f.streng, code: k.code, toleranz: f.toleranz, fremd: f.fremd});
+    if (r === '') return ''; if (r !== null && hin === null) hin = r;
+  }
+  return hin;
+}
+// Ergebnis je Feld: ok true, false oder null (nur der Tutor kann es bewerten)
+function bewerten(k, werte) {
+  if (k.typ === 'frage') return [{ok: null, antwort: wort(werte[0])}];
+  if (k.typ === 'mc') {
+    const gew = k.optionen.filter((_, i) => werte.includes(i)), soll = k.optionen.filter(o => o.richtig);
+    return [{ok: soll.length ? gew.length === soll.length && gew.every(o => o.richtig) : null, antwort: gew.map(o => o.text), loesung: soll.map(o => o.text)}];
+  }
+  if (k.typ === 'zuordnen' || k.typ === 'reihenfolge') return k.links.map((l, i) => ({ok: werte[i] === k.rechts[i], name: l, antwort: wort(werte[i]), loesung: k.rechts[i], erkl: k.erkl[i]}));
+  const aus = [], frei = {};
+  k.felder.forEach((f, i) => { if (f.gruppe) (frei[f.gruppe] ??= []).push(i); });
+  const nehmen = (i, j, notiz) => { const g = frei[k.felder[i].gruppe]; if (g) g.splice(g.indexOf(j), 1); aus[i] = {ok: true, notiz, loesung: wort(k.felder[j].antworten[0]), erkl: k.felder[j].erklaerung}; };
+  // Gruppe: Reihenfolge egal, jede Antwort zählt einmal. Zuerst genaue Treffer, dann Schreibfehler.
+  for (const genau of [true, false]) k.felder.forEach((f, i) => {
+    if (aus[i]) return;
+    if (!f.antworten.length) { aus[i] = {ok: null}; return; }
+    for (const j of f.gruppe ? [...frei[f.gruppe]] : [i]) {
+      const r = besteAntwort(werte[i], k.felder[j], k);
+      if (r === '' || (r !== null && !genau)) { nehmen(i, j, r); return; }
+    }
+  });
+  return k.felder.map((f, i) => {
+    let a = aus[i];
+    if (!a) { const j = f.gruppe ? frei[f.gruppe].shift() : i; a = {ok: false, loesung: wort(k.felder[j].antworten[0]), erkl: k.felder[j].erklaerung}; }
+    return {...a, name: f.name || (k.felder.length > 1 ? String(i + 1) : ''), antwort: wort(werte[i]).trim()};
+  });
+}
+const istLeer = (k, werte) => k.typ === 'mc' ? !werte.length : !werte.some(w => wort(w).trim());
+
+/* ---------- Aufgabe lesen ---------- */
+const TYPEN = ['luecke', 'bild', 'mc', 'zuordnen', 'reihenfolge', 'frage'];
+const sortiert = v => Array.isArray(v) ? v.map(sortiert) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sortiert(v[k])])) : v;
+const pruefsumme = t => { let h = 5381, g = 52711; for (let i = 0; i < t.length; i++) { h = (h * 33 ^ t.charCodeAt(i)) >>> 0; g = (g * 31 + t.charCodeAt(i)) >>> 0; } return h.toString(36) + g.toString(36); };
+const prozent = (v, sonst) => Number.isFinite(+v) && v !== null && v !== '' ? Math.min(100, Math.max(0, +v)) : sonst;
+function aufgabeLesen(roh) {
+  const a = {runde: 'r' + pruefsumme(JSON.stringify(sortiert(roh || {}))), id: wort(roh?.id), title: wort(roh?.title).trim(), text: wort(roh?.text).trim(), karten: [], fehler: []};
+  const ids = new Set();
+  liste(roh?.karten).forEach((r, nr) => {
+    const falsch = grund => a.fehler.push(`Karte ${nr + 1}: ${grund}`);
+    if (!r || typeof r !== 'object') return falsch('ist kein Objekt');
+    const typ = wort(r.typ);
+    if (!TYPEN.includes(typ)) return falsch(`typ "${typ}" gibt es nicht`);
+    let id = wort(r.id) || 'k' + (nr + 1); while (ids.has(id)) id += '_'; ids.add(id);
+    const k = {id, typ, frage: wort(r.frage).trim(), erklaerung: wort(r.erklaerung).trim(), quelle: wort(r.quelle).trim(), hinweis: wort(r.hinweis).trim(),
+      bild: /^[\w-]+$/.test(wort(r.bild)) ? r.bild : '', alt: wort(r.alt), code: r.code === true};
+    if (typ === 'luecke' || typ === 'bild') {
+      k.text = wort(r.text);
+      k.felder = liste(typ === 'bild' ? r.felder : r.luecken).map(f => ({antworten: liste(f?.antworten).filter(x => wort(x).trim() !== ''), falsch: liste(f?.falsch).map(glatt), hinweis: wort(f?.hinweis), erklaerung: wort(f?.erklaerung).trim(),
+        name: wort(f?.name), gruppe: wort(f?.gruppe), streng: (f?.streng ?? r.streng) === true, toleranz: +f?.toleranz || 0, x: prozent(f?.x, 0), y: prozent(f?.y, 0), b: prozent(f?.b, 20), h: prozent(f?.h, 0)}));
+      if (!k.felder.length) return falsch(typ === 'bild' ? 'felder fehlen' : 'luecken fehlen');
+      if (typ === 'bild' && !k.bild) return falsch('bild (Asset-ID) fehlt');
+    }
+    if (typ === 'mc') {
+      k.optionen = liste(r.optionen).map(o => typeof o === 'object' ? {text: wort(o?.text), richtig: o?.richtig === true, erklaerung: wort(o?.erklaerung).trim()} : {text: wort(o), richtig: false, erklaerung: ''});
+      const n = k.optionen.filter(o => o.richtig).length;
+      if (k.optionen.length < 2 || !n) return falsch('braucht mindestens 2 optionen, davon eine mit richtig: true');
+      k.mehrere = r.mehrere === true || n > 1; k.fest = r.fest === true;
+    }
+    if (typ === 'zuordnen') {
+      const p = liste(r.paare).filter(p => p && typeof p === 'object');
+      k.links = p.map(p => wort(p.links)); k.rechts = p.map(p => wort(p.rechts)); k.erkl = p.map(p => wort(p.erklaerung).trim()); k.extra = liste(r.extra).map(wort);
+      if (!p.length || k.rechts.includes('')) return falsch('paare mit links und rechts fehlen');
+    }
+    if (typ === 'reihenfolge') {
+      k.rechts = liste(r.reihe).map(wort); k.links = k.rechts.map((_, i) => i + 1 + '.'); k.erkl = []; k.extra = [];
+      if (k.rechts.length < 2 || k.rechts.includes('')) return falsch('reihe braucht mindestens 2 Einträge');
+    }
+    a.karten.push(k);
+  });
+  // Begriffe, die in dieser Aufgabe woanders richtig sind, gelten nie als Tippfehler
+  const alle = a.karten.flatMap(k => k.felder ? k.felder.flatMap(f => f.antworten.map(glatt)) : k.optionen ? k.optionen.map(o => glatt(o.text)) : k.rechts ? [...k.rechts, ...k.links].map(glatt) : []);
+  for (const k of a.karten) for (const f of k.felder || []) { const eigen = new Set(f.antworten.map(glatt)); f.fremd = new Set([...alle.filter(x => !eigen.has(x)), ...f.falsch]); }
+  return a;
+}
+function mischen(n, saat) {   // feste Zufallsfolge, damit die Karte nach dem Neuladen gleich aussieht
+  let h = [...saat].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  const z = () => { h = h + 0x6D2B79F5 >>> 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const r = Array.from({length: n}, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+
+/* ---------- Runde ---------- */
+/* R: {runde, roh, karten:{id: Eintrag}, start, fertig, rev, sicher, entwurf, blick, frei}
+   Eintrag: was der Tutor liest (erste Antwort) und dazu ablauf {letzt, dran, v} für die Reihenfolge. */
+let R = null, A = null, alt = {};   // A: gelesene Aufgabe zu R.  alt: Ergebnisse früherer Runden, die noch nicht in db sind
+const MAX = 3;                      // so oft kommt eine Karte höchstens pro Durchgang
+const neueRunde = (roh, a) => ({runde: a.runde, roh, karten: {}, start: new Date().toISOString(), fertig: false, rev: 0, sicher: 0, entwurf: null, blick: null, frei: false});
+function naechste(R, A) {
+  const e = k => R.karten[k.id], neu = A.karten.find(k => !e(k));
+  if (neu) return {k: neu, art: 'neu'};
+  const alt = [...A.karten].sort((a, b) => e(a).ablauf.letzt - e(b).ablauf.letzt), zuletzt = alt[alt.length - 1], dran = alt.filter(k => e(k).ablauf.dran);
+  if (!dran.length) return null;
+  const k = dran.find(k => k !== zuletzt || R.frei);
+  if (k) return {k, art: 'wieder'};
+  // Nur die eben gezeigte Karte ist übrig: eine schon gekonnte dazwischen, damit sie nicht direkt danach kommt
+  const pause = alt.find(k => k !== zuletzt && k.typ !== 'frage' && e(k).ablauf.sitzt);
+  return pause ? {k: pause, art: 'dazwischen'} : null;
+}
+const zwei = n => String(n).padStart(2, '0');
+const uhrzeit = d => `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())} ${zwei(d.getHours())}:${zwei(d.getMinutes())}`;
+const zaehlen = karten => { const z = {beantwortet: 0, richtig: 0, falsch: 0, weiss_nicht: 0, offen: 0}; for (const e of karten) if (e?.ablauf) { z.beantwortet++; z[e.ergebnis]++; } return z; };
+const eintraege = (R, A) => A.karten.map(k => R.karten[k.id]);
+const kurz = k => ([k.frage, k.code ? '' : (k.text || '').replace(/\{\{(\d+)\}\}/g, '___')].filter(Boolean).join(' ') || 'Karte ' + k.id).slice(0, 400);
+function ergebnis(R, A) {
+  const z = zaehlen(eintraege(R, A)), en = R.entwurf;
+  return JSON.parse(JSON.stringify({
+    runde: R.runde, aufgabe: {id: A.id, title: A.title}, fertig: R.fertig, start: R.start, uhrzeit: uhrzeit(new Date()), rev: R.rev,
+    gesamt: A.karten.length, ...z,
+    karten: A.karten.map(k => R.karten[k.id] || {id: k.id, typ: k.typ, frage: kurz(k), ergebnis: 'fehlt'}),
+    ...(en && z.beantwortet < A.karten.length ? {entwurf: {id: en.id, werte: en.werte}} : {}), ...(A.fehler.length ? {fehler: A.fehler} : {})
+  }));
+}
+// Zwei Stände derselben Runde (Handy und PC): je Karte zählt die frühere erste Antwort, der Ablauf kommt vom späteren Stand.
+function vereinen(karten, fern) {
+  const aus = {...karten}; let neu = false, mehr = false; const da = new Set();
+  for (const f of liste(fern)) {
+    if (!f?.ablauf || !f.id) continue; da.add(f.id);
+    const h = aus[f.id]; if (!h) { aus[f.id] = f; neu = true; continue; }
+    if (h.zeit === f.zeit && h.ablauf.letzt === f.ablauf.letzt && h.ablauf.dran === f.ablauf.dran) continue;
+    const spaet = f.ablauf.letzt > h.ablauf.letzt ? f : h;
+    aus[f.id] = {...(f.zeit < h.zeit ? f : h), versuche: Math.max(f.versuche, h.versuche), wiederholung: spaet.wiederholung, ablauf: spaet.ablauf};
+    if (spaet === f || f.zeit < h.zeit) neu = true; if (spaet === h || h.zeit < f.zeit) mehr = true;
+  }
+  return {karten: aus, neu, mehr: mehr || Object.keys(karten).some(id => !da.has(id))};
+}
+
+/* ---------- Speichern: sofort im Gerät, gleich danach in db ---------- */
+const lager = {
+  get(k) { try { return JSON.parse(localStorage.getItem('abfrageblatt.' + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('abfrageblatt.' + k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const lokal = () => lager.set('runde', R), altLokal = () => lager.set('alt', alt);
+const frist = (v, ms) => Promise.race([v, new Promise((_, nein) => setTimeout(() => nein({code: 'zeit'}), ms))]);
+let db = null, dbWeg = false, geholt = false, laeuft = false, wecker = 0, pannen = 0, fehler = '';
+const GRUND = {zeit: 'Das Netz antwortet nicht.', quota_exceeded: 'Der Speicher ist voll. Sag im Chat Bescheid.', resource_exhausted: 'Das war zu oft hintereinander. Warte kurz.'};
+const nichtSicher = () => !!R && R.rev !== R.sicher;
+
+async function holen(r) {
+  const s = await frist(db.doc('ergebnis/' + r.runde).get(), 15000);
+  if (!s.exists && s.metadata?.fromCache) throw {code: 'zeit'};
+  if (R !== r) return;
+  geholt = true;
+  const d = s.exists ? JSON.parse(JSON.stringify(s.data())) : null; if (!d) return;
+  const v = vereinen(r.karten, d.karten);
+  if (v.mehr) r.rev++;
+  if (v.neu) { r.karten = v.karten; r.start = d.start || r.start; r.fertig = r.fertig || d.fertig === true; lokal(); if (!r.blick && !beruehrt) zeigen(); }
+}
+async function sichern() {
+  clearTimeout(wecker);
+  if (laeuft || !(nichtSicher() || Object.keys(alt).length)) return standZeigen();
+  if (!db) { if (dbWeg) fehler = 'Der Speicher ist gerade nicht erreichbar. Prüf, ob du angemeldet bist.'; return standZeigen(); }
+  laeuft = true; fehler = ''; standZeigen();
+  try {
+    for (const [id, d] of Object.entries(alt)) {
+      const s = await frist(db.doc('ergebnis/' + id).get(), 15000), v = s.exists ? vereinen(Object.fromEntries(d.karten.filter(k => k.ablauf).map(k => [k.id, k])), s.data().karten) : null;
+      if (v?.neu) { d.karten = JSON.parse(JSON.stringify(d.karten.map(k => v.karten[k.id] || k))); Object.assign(d, zaehlen(d.karten)); }
+      await frist(db.doc('ergebnis/' + id).set(d), 20000); delete alt[id]; altLokal();
+    }
+    const r = R;
+    if (nichtSicher()) {
+      if (!geholt) await holen(r);
+      if (R === r) {
+        const rev = r.rev, d = ergebnis(r, A);
+        await frist(db.doc('ergebnis/' + r.runde).set(d), 20000);
+        if (R === r) await frist(db.doc('ergebnis/letzte').set(d), 20000);
+        r.sicher = Math.max(r.sicher, rev); if (R === r) lokal();
+      }
+    }
+    pannen = 0;
+  } catch (e) {
+    fehler = GRUND[e?.code] || 'Das Speichern hat nicht geklappt.';
+    wecker = setTimeout(sichern, [4000, 10000, 30000][Math.min(pannen++, 2)]);
+  }
+  laeuft = false;
+  if (!fehler && (nichtSicher() || Object.keys(alt).length)) return sichern();
+  standZeigen();
+}
+
+/* ---------- Anzeige ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const bildchen = d => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+const HAKEN = 'M5 12.500l4.500 4.500L19 7.500', KREUZ = 'M6.500 6.500l11 11M17.500 6.500l-11 11';
+const marke = ok => { const m = el('span', {className: 'marke' + (ok ? '' : ' x'), role: 'img', 'aria-label': ok ? 'richtig' : 'falsch'}); m.append(bildchen(ok ? HAKEN : KREUZ)); return m; };
+const knopf = (text, tun, haupt) => el('button', {type: 'button', textContent: text, className: haupt ? 'haupt' : '', onclick: tun});
+const kreis = () => el('i', {className: 'kreis'});
+const beruehrbar = matchMedia('(pointer:coarse)').matches;
+
+function standZeigen() {
+  const s = $('stand'), art = fehler ? 'fehler' : laeuft || nichtSicher() ? 'laeuft' : R?.rev || $('speicher') ? 'da' : '';
+  s.hidden = !art; s.className = art; s.disabled = art !== 'fehler';
+  if (art) s.replaceChildren(...(fehler ? ['Nicht gespeichert'] : [art === 'da' ? bildchen(HAKEN) : kreis(), art === 'da' ? 'Gespeichert' : 'Speichert']));
+  if (art === 'fehler') s.setAttribute('aria-label', 'Nicht gespeichert. Nochmal versuchen'); else s.removeAttribute('aria-label');
+  const b = $('speicher'); if (!b) return;
+  s.hidden = true;
+  if (b.dataset.art === art + fehler) return; b.dataset.art = art + fehler;
+  b.className = {da: 'ja', fehler: 'nein'}[art] || '';
+  b.replaceChildren(...(art === 'fehler' ? [el('p', {textContent: fehler + '\nDeine Antworten sind noch auf diesem Gerät.'}), knopf('Nochmal versuchen', () => { pannen = 0; sichern(); })]
+    : art === 'da' ? [bildchen(HAKEN), el('p', {textContent: 'Gespeichert. Du kannst schließen.\nSchreib im Chat: fertig'})]
+    : [kreis(), el('p', {textContent: 'Speichert, bitte offen lassen'})]));
+}
+$('stand').onclick = () => { if (fehler) { pannen = 0; sichern(); } };
+
+function still(text, dreht, ...mehr) {
+  K = null; $('oben').hidden = $('unten').hidden = true;
+  $('mitte').replaceChildren(el('div', {id: 'still', role: 'status'}, dreht ? kreis() : null, el('p', {textContent: text}), ...mehr));
+}
+
+let K = null;   // Karte auf dem Bildschirm: {k, art, saat, werte, an, geprueft, felder:[], tipp}
+let beruehrt = false, zeit = 0, seit = 0;
+const uhrAn = () => { seit = performance.now(); }, uhrAus = () => { if (seit) zeit += performance.now() - seit; seit = 0; };
+
+function zeigen(fokus) {
+  if (!A) return;
+  $('oben').hidden = false; $('titel').textContent = A.title || 'Abfrage'; neuZeigen();
+  const b = R.blick, bk = b && A.karten.find(k => k.id === b.id);
+  if (bk) { K = {k: bk, art: b.art, saat: b.saat, werte: b.werte, weiss: b.weiss, geprueft: true, an: -1}; }
+  else {
+    const n = naechste(R, A);
+    if (!n) return ende();
+    const e = R.karten[n.k.id], en = R.entwurf?.id === n.k.id ? R.entwurf : null;
+    K = {k: n.k, art: n.art, saat: n.k.id + (e?.versuche || 0), werte: en ? en.werte : n.k.typ === 'mc' ? [] : (n.k.felder || n.k.links || ['']).map(() => ''), tipp: !!en?.tipp, an: 0};
+    zeit = en?.zeit || 0; uhrAn();
+  }
+  bauen(); fuss(); $('mitte').scrollTop = 0;
+  if (!K.geprueft && fokus) anfassen(0); else if (fokus) $('mitte').focus({preventScroll: true});
+  standZeigen();
+}
+function kopfzeile() {
+  const da = Object.keys(R.karten).length, n = A.karten.length, dran = A.karten.filter(k => k === K.k || R.karten[k.id]?.ablauf.dran).length;
+  $('zahl').textContent = K.art === 'neu' ? `Karte ${A.karten.indexOf(K.k) + 1} von ${n}` : `Wiederholung, noch ${dran}`;
+  $('strich').firstElementChild.style.width = 100 * da / n + '%';
+}
+function merken() {   // jeder Tastendruck liegt sofort im Gerät
+  beruehrt = true; uhrAus(); uhrAn();
+  R.entwurf = istLeer(K.k, K.werte) && !K.tipp ? null : {id: K.k.id, werte: K.werte, tipp: K.tipp, zeit}; lokal();
+  const h = $('hinweis'); if (h) h.remove();
+}
+
+function bauen() {
+  const {k, werte} = K, m = $('mitte'), teile = [];
+  kopfzeile(); K.felder = []; K.erg = K.geprueft ? bewerten(k, werte) : null;
+  if (A.text && k === A.karten[0] && K.art === 'neu') teile.push(el('p', {className: 'leise', textContent: A.text}));
+  if (K.art === 'dazwischen') teile.push(el('p', {className: 'leise', textContent: 'Kurz dazwischen eine, die du schon kannst.'}));
+  const fr = k.frage || (k.typ === 'bild' ? 'Beschrifte das Bild.' : k.typ === 'luecke' ? 'Füll die Lücken aus.' : '');
+  if (fr) teile.push(el('h1', {id: 'frage', textContent: fr}));
+  if (k.typ === 'mc' && k.mehrere) teile.push(el('p', {className: 'leise', textContent: 'Es können mehrere stimmen.'}));
+  if (k.bild) teile.push(...buehne(k));
+  if (k.typ === 'luecke') teile.push(...luecken(k));
+  if (k.typ === 'mc') teile.push(auswahl(k));
+  if (k.links) teile.push(...k.links.map((l, i) => paar(k, l, i)));
+  if (k.typ === 'frage') {
+    const t = el('textarea', {id: 'f0', value: wort(werte[0]), rows: 4, maxLength: 6000, readOnly: !!K.geprueft, 'aria-labelledby': 'frage', ...RUHIG, spellcheck: false, placeholder: K.geprueft ? '' : 'Deine Antwort in eigenen Worten',
+      oninput() { werte[0] = t.value; wachsen(t); merken(); }, onkeydown(e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); pruefen(); } }});
+    K.felder[0] = t; teile.push(t); requestAnimationFrame(() => wachsen(t));
+  }
+  if (K.geprueft) teile.push(fazit());
+  m.replaceChildren(...teile); kaestenPassen();
+}
+const RUHIG = {autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off'};
+const wachsen = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; };
+
+function eingabe(i, name) {
+  const {k, werte, erg} = K, letzte = i === k.felder.length - 1;
+  const x = el('input', {id: 'f' + i, className: 'f' + (erg ? erg[i].ok ? ' gut' : erg[i].ok === false ? ' schlecht' : '' : ''), type: 'text', value: wort(werte[i]), maxLength: 400, readOnly: !!erg, ...RUHIG, spellcheck: false,
+    enterKeyHint: letzte ? 'done' : 'next', 'aria-label': name + (erg ? erg[i].ok ? ', richtig' : erg[i].ok === false ? ', falsch' : '' : ''),
+    oninput() { werte[i] = x.value; breit(x); merken(); }, onfocus() { K.an = i; }, onkeydown(e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (e.repeat || K.geprueft) return; letzte ? pruefen() : anfassen(i + 1); } }});
+  return K.felder[i] = x;
+}
+// Die Breite folgt dem Getippten, nie der Lösung: sie würde deren Länge verraten.
+const breit = x => { if (x.closest('.lt') || !x.isConnected) { const n = x.value.length, c = K.k.code; x.style.width = n > (c ? 5 : 11) ? `min(100%, ${n + (c ? 3 : 4)}ch)` : ''; } };
+function luecken(k) {
+  const n = k.felder.length, name = i => k.felder[i].name || (n > 1 ? `Lücke ${i + 1} von ${n}` : 'Lücke'), t = el(k.code ? 'pre' : 'p', {className: 'lt' + (k.code ? ' code' : '')}), da = new Set();
+  for (const [j, s] of k.text.split(/\{\{(\d+)\}\}/).entries()) {
+    const i = s - 1;
+    if (j % 2 === 0) t.append(s);
+    else if (!k.felder[i] || da.has(i)) t.append(`{{${s}}}`);
+    else { da.add(i); const x = eingabe(i, name(i)); if (n > 1 && !K.erg) x.placeholder = i + 1; breit(x); t.append(x); if (K.erg && K.erg[i].ok !== null) t.append(marke(K.erg[i].ok)); }
+  }
+  const rest = k.felder.map((f, i) => da.has(i) ? null : el('label', {className: 'zeile'}, el('span', {textContent: name(i)}), eingabe(i, name(i)))).filter(Boolean);
+  return [...(k.text ? [t] : []), ...rest];
+}
+function buehne(k) {
+  const bild = el('img', {alt: k.alt || 'Bild zur Frage', draggable: false}), b = el('div', {className: 'buehne'}, bild), r = el('div', {className: 'rahmen'}, b);
+  bild.onload = () => { b.classList.remove('fehlt'); b.style.setProperty('--r', bild.naturalWidth / bild.naturalHeight); kaestenPassen(); };
+  const nochmal = el('button', {type: 'button', className: 'klein', textContent: 'Das Bild fehlt gerade. Nochmal laden', hidden: true, onclick() { nochmal.hidden = true; bild.src = '/_blob/' + k.bild + '?' + Date.now(); }});
+  bild.onerror = () => { b.classList.add('fehlt'); nochmal.hidden = false; kaestenPassen(); };
+  bild.src = '/_blob/' + k.bild;
+  if (k.typ === 'bild') k.felder.forEach((f, i) => {
+    const x = el('button', {type: 'button', className: 'kasten', onmousedown: e => e.preventDefault(), onclick() { if (!K.geprueft) anfassen(i); }}, el('span'));
+    x.style.cssText = `left:${Math.min(f.x, 100 - f.b)}%;top:${f.y}%;width:${f.b}%;${f.h ? `height:${f.h}%` : ''}`; b.append(x);
+  });
+  const lupe = el('button', {type: 'button', className: 'klein', textContent: 'Bild vergrößern', onclick() { lupe.textContent = r.classList.toggle('gross') ? 'Bild verkleinern' : 'Bild vergrößern'; kaestenPassen(); if (K.an >= 0) insBild(K.an); }});
+  return [r, lupe, nochmal];
+}
+function kaestenPassen() {
+  if (K?.k.typ !== 'bild') return;
+  document.querySelectorAll('.kasten').forEach((x, i) => {
+    const e = K.erg?.[i], t = e ? e.ok === false ? e.loesung : e.antwort : wort(K.werte[i]).trim(), s = x.firstElementChild;
+    x.className = 'kasten' + (e ? e.ok ? ' gut' : e.ok === false ? ' schlecht' : '' : i === K.an ? ' an' : '') + (t ? '' : ' leer');
+    x.setAttribute('aria-label', `${K.k.felder[i].name || 'Feld ' + (i + 1)}: ${t || 'leer'}${e ? e.ok ? ', richtig' : e.ok === false ? ', das wäre richtig' : '' : ''}`);
+    s.textContent = t || i + 1;
+    for (let g = 18; g >= 9; g--) { x.style.fontSize = g + 'px'; if (s.scrollHeight <= x.clientHeight && !t.split(/[\s-]/).some(w => w.length * g * .6 > x.clientWidth)) break; }
+  });
+}
+function auswahl(k) {
+  const f = el('fieldset', {'aria-labelledby': 'frage'}), folge = k.fest ? k.optionen.map((_, i) => i) : mischen(k.optionen.length, K.saat);
+  folge.forEach(i => {
+    const o = k.optionen[i], an = K.werte.includes(i), x = el('input', {type: k.mehrere ? 'checkbox' : 'radio', name: 'o', id: 'o' + i, checked: an, disabled: !!K.geprueft,
+      onchange() { K.werte = k.mehrere ? k.optionen.map((_, j) => j).filter(j => $('o' + j).checked) : [i]; merken(); }, onkeydown(e) { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); pruefen(); } }});
+    const l = el('label', {className: 'opt'}, x, el('span', {textContent: o.text}));
+    if (K.geprueft) {
+      if (o.richtig) { l.classList.add('gut'); l.append(el('em', {textContent: an ? 'richtig' : k.mehrere ? 'gehört dazu' : 'wäre richtig'})); }
+      else if (an) { l.classList.add('schlecht'); l.append(el('em', {className: 'x', textContent: 'stimmt nicht'})); }
+    }
+    K.felder.push(x); f.append(l);
+  });
+  return f;
+}
+
+// Zuordnen und Reihenfolge: erst den Platz antippen, dann unten die Antwort. Der nächste freie Platz ist von selbst dran.
+function paar(k, l, i) {
+  const e = K.erg?.[i], w = wort(K.werte[i]), folge = k.typ === 'reihenfolge';
+  const p = el('button', {type: 'button', className: 'platz' + (w ? ' voll' : '') + (e ? e.ok ? ' gut' : ' schlecht' : i === K.an ? ' an' : ''), disabled: !!K.geprueft,
+    'aria-label': `${folge ? 'Platz ' + (i + 1) : l}: ${w || 'noch leer'}${e ? e.ok ? ', richtig' : ', falsch' : ''}`, 'aria-pressed': K.geprueft ? null : i === K.an,
+    onclick() { if (i === K.an && w) { K.werte[i] = ''; merken(); } K.an = i; neuBauen(); }}, el('span', {textContent: w || (i === K.an && !K.geprueft ? 'Wähl unten aus' : '')}), e ? marke(e.ok) : null);
+  K.felder[i] = p;
+  return el('div', {className: 'paar' + (folge ? ' folge' : '')}, el('span', {textContent: l}), p);
+}
+function legen(t) {
+  const k = K.k, w = K.werte, mehrfach = new Set(k.rechts).size < k.rechts.length, von = mehrfach ? -1 : w.indexOf(t); let i = K.an;
+  if (i < 0) i = w.indexOf('');
+  if (i < 0 || von === i) return;
+  if (von >= 0) w[von] = '';
+  if (k.typ === 'reihenfolge' && w[i]) {   // einfügen: der Rest rückt bis zum nächsten freien Platz weiter
+    let frei = w.indexOf('', i), schritt = 1; if (frei < 0) { frei = w.lastIndexOf('', i); schritt = -1; }
+    if (frei >= 0) for (let j = frei; j !== i; j -= schritt) w[j] = w[j - schritt];
+  }
+  w[i] = t;
+  const n = w.indexOf('', i); K.an = n >= 0 ? n : w.indexOf('');
+  merken(); neuBauen();
+}
+function neuBauen() {   // nur die Plätze und die Auswahl, Bildlage bleibt
+  const oben = $('mitte').scrollTop, f = document.activeElement, i = K.felder.indexOf(f), t = f?.dataset?.t;
+  bauen(); fuss(); $('mitte').scrollTop = oben;
+  if (i >= 0) K.felder[i].focus({preventScroll: true}); else if (t !== undefined) [...document.querySelectorAll('#wahl button')].find(b => b.dataset.t === t)?.focus({preventScroll: true});
+  if (K.an >= 0) sichtbar(K.felder[K.an]);
+}
+
+function sichtbar(x) {   // scrollt nur die Mitte, damit der Rahmen außen ruhig bleibt
+  const m = $('mitte'), r = x.getBoundingClientRect(), a = m.getBoundingClientRect(), c = x.closest('.code');
+  if (r.bottom > a.bottom - 10) m.scrollTop += r.bottom - a.bottom + 14; else if (r.top < a.top + 10) m.scrollTop -= a.top - r.top + 14;
+  if (c) { const q = c.getBoundingClientRect(); if (r.right > q.right - 8) c.scrollLeft += r.right - q.right + 24; else if (r.left < q.left + 8) c.scrollLeft -= q.left - r.left + 24; }
+}
+function insBild(i) {
+  const x = document.querySelectorAll('.kasten')[i], r = x?.closest('.rahmen'); if (!r) return;
+  r.scrollLeft += x.getBoundingClientRect().left + x.offsetWidth / 2 - r.getBoundingClientRect().left - r.clientWidth / 2; sichtbar(x);
+}
+function anfassen(i) {
+  if (K.k.typ === 'bild') {
+    K.an = i; feldSetzen(); kaestenPassen(); const x = $('fb'); x.focus({preventScroll: true}); x.setSelectionRange(x.value.length, x.value.length); insBild(i);
+  } else if (K.k.links) { $('mitte').focus({preventScroll: true}); }
+  else { const x = K.felder[i]; if (x) { x.focus({preventScroll: true}); sichtbar(x); } }
+}
+
+function fuss() {
+  const u = $('unten'), {k} = K; u.hidden = false;
+  if (K.geprueft) { u.replaceChildren(el('div', {id: 'knoepfe'}, el('button', {type: 'button', id: 'weiter', className: 'haupt', textContent: 'Weiter', onclick: weiter}))); return; }
+  const teile = [], tipps = (k.felder || []).map((f, i) => f.hinweis ? (k.felder.length > 1 ? (f.name || i + 1) + ': ' : '') + f.hinweis : '').filter(Boolean); if (k.hinweis) tipps.unshift(k.hinweis);
+  if (K.tipp && tipps.length) teile.push(el('p', {id: 'tippzeile', role: 'status', textContent: 'Tipp: ' + tipps.join('   ')}));
+  if (k.typ === 'bild') {
+    // Ein Eingabefeld für alle Kästen: auf dem Handy wären Felder im Bild zu klein zum Tippen
+    const n = k.felder.length, x = el('input', {id: 'fb', className: 'f', type: 'text', maxLength: 400, ...RUHIG, spellcheck: false, oninput() { K.werte[K.an] = x.value; kaestenPassen(); merken(); },
+      onkeydown(e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (!e.repeat && !K.geprueft) K.an === n - 1 ? pruefen() : anfassen(K.an + 1); } }});
+    teile.push(el('div', {id: 'feld'}, n > 1 ? el('b', {id: 'nr', 'aria-hidden': 'true'}) : null, x, n > 1 ? el('button', {type: 'button', textContent: 'Nächstes', onclick() { anfassen((K.an + 1) % n); }}) : null));
+  }
+  if (k.links) {
+    const alle = [...new Set([...k.rechts, ...k.extra])], mehrfach = new Set(k.rechts).size < k.rechts.length;
+    let folge = mischen(alle.length, K.saat); if (k.typ === 'reihenfolge' && folge.every((x, i) => x === i)) folge.reverse();
+    teile.push(el('div', {id: 'wahl', role: 'group', 'aria-label': 'Auswahl'}, ...folge.map(i => { const weg = !mehrfach && K.werte.includes(alle[i]); return el('button', {type: 'button', 'data-t': alle[i], className: weg ? 'weg' : '', textContent: alle[i], 'aria-label': alle[i] + (weg ? ', schon verwendet' : ''), onclick() { legen(alle[i]); }}); })));
+  }
+  teile.push(el('div', {id: 'knoepfe'}, knopf('Weiß ich nicht', () => pruefen(true)),
+    tipps.length && !K.tipp ? el('button', {type: 'button', textContent: 'Tipp', onclick() { K.tipp = true; merken(); const an = K.an, hatte = document.activeElement?.tagName === 'INPUT'; fuss(); if (hatte) anfassen(an); }}) : null,
+    knopf(k.typ === 'frage' ? 'Abgeben' : 'Prüfen', () => pruefen(), true)));
+  u.replaceChildren(...teile); feldSetzen();
+}
+function feldSetzen() {
+  const x = $('fb'); if (!x) return;
+  const f = K.k.felder[K.an], n = K.k.felder.length;
+  x.value = wort(K.werte[K.an]); x.placeholder = f.name || 'Was steht hier?'; x.enterKeyHint = K.an === n - 1 ? 'done' : 'next';
+  x.setAttribute('aria-label', f.name || (n > 1 ? `Feld ${K.an + 1} von ${n}` : 'Antwort')); if ($('nr')) $('nr').textContent = K.an + 1;
+}
+
+function fazit() {
+  const {k, erg, weiss} = K, n = erg.length, gut = erg.filter(e => e.ok).length, alles = gut === n && !weiss, offen = erg.every(e => e.ok === null), nochmal = R.karten[k.id]?.ablauf.dran && !!naechste(R, A);
+  const kopf = weiss ? offen ? 'Alles klar.' : 'So ist es richtig:' : alles ? 'Richtig' : offen ? 'Notiert. Das bewertet dein Tutor.' : n > 1 ? `${gut} von ${n} richtig` : 'Noch nicht ganz';
+  const f = el('section', {id: 'fazit', className: alles ? 'r' : '', 'aria-label': 'Auswertung'}, el('h2', {tabIndex: -1}, alles ? bildchen(HAKEN) : null, kopf, nochmal ? el('small', {textContent: 'kommt später nochmal'}) : null));
+  const zeilen = [], mono = k.code ? 'mono' : '';
+  if (k.typ === 'mc') k.optionen.forEach(o => { if (o.erklaerung) zeilen.push(el('li', {}, el('b', {textContent: o.text}), ': ' + o.erklaerung)); });
+  else if (k.typ !== 'frage') erg.forEach(e => {
+    if (e.ok && !e.notiz && !e.erkl) return;
+    const name = e.name ? el('span', {textContent: e.name + (k.typ === 'reihenfolge' ? ' ' : ': ')}) : null;
+    zeilen.push(el('li', {}, name, e.ok === null ? el('span', {textContent: 'bewertet dein Tutor'}) : e.notiz ? e.notiz : el('b', {className: mono, textContent: e.loesung}),
+      e.ok === false && e.antwort && !(k.links) ? el('span', {className: 'du'}, 'du: ', el('span', {className: mono, textContent: e.antwort})) : null, e.erkl ? el('span', {textContent: '\n' + e.erkl}) : null));
+  });
+  if (zeilen.length) f.append(el('ul', {}, ...zeilen));
+  if (k.erklaerung) f.append(el('p', {textContent: k.erklaerung}));
+  if (k.quelle) f.append(el('p', {className: 'quelle', textContent: 'Quelle: ' + k.quelle}));
+  return f;
+}
+
+let gesperrt = 0;
+function pruefen(weiss = false) {
+  if (!K || K.geprueft) return;
+  const {k, werte} = K;
+  if (!weiss && istLeer(k, werte)) {
+    if (!$('hinweis')) $('unten').prepend(el('p', {id: 'hinweis', role: 'status', textContent: k.typ === 'mc' || k.links ? 'Wähl zuerst etwas aus. Oder nimm: Weiß ich nicht.' : 'Schreib zuerst etwas hinein. Oder nimm: Weiß ich nicht.'}));
+    return;
+  }
+  uhrAus(); beruehrt = true;
+  const erg = bewerten(k, werte), urteil = weiss ? 'weiss_nicht' : erg.some(e => e.ok === false) ? 'falsch' : erg.some(e => e.ok === null) ? 'offen' : 'richtig';
+  const jetzt = new Date(), alt = R.karten[k.id], antworten = erg.map(e => ({...(e.name ? {feld: e.name} : {}), antwort: e.antwort, ...(e.ok === null ? {} : {richtig: e.ok}), ...(e.ok === false ? {loesung: e.loesung} : {}), ...(e.notiz ? {notiz: e.notiz} : {})}));
+  const v = (alt?.ablauf.v || 0) + 1, sitzt = urteil === 'richtig' || urteil === 'offen', letzt = Math.max(Date.now(), ...Object.values(R.karten).map(e => e.ablauf.letzt + 1));
+  const ablauf = {letzt, sitzt, v: sitzt ? 0 : v, dran: !sitzt && v < MAX};
+  R.karten[k.id] = alt ? {...alt, versuche: alt.versuche + 1, wiederholung: [...alt.wiederholung, {ergebnis: urteil, antworten}].slice(-5), ablauf}
+    : {id: k.id, typ: k.typ, frage: kurz(k), ergebnis: urteil, antworten, ...(K.tipp ? {tipp: true} : {}), versuche: 1, sekunden: Math.round(zeit / 1000), zeit: jetzt.toISOString(), wiederholung: [], ablauf};
+  R.entwurf = null; R.frei = false; R.blick = {id: k.id, art: K.art, saat: K.saat, werte: [...werte], weiss};
+  if (!naechste(R, A)) R.fertig = true;
+  R.rev++; lokal(); sichern();
+  document.activeElement?.blur(); hoehe();
+  Object.assign(K, {geprueft: true, weiss, an: -1}); bauen(); fuss();
+  const f = $('fazit'), m = $('mitte'); m.scrollTop += Math.min(f.getBoundingClientRect().bottom - m.getBoundingClientRect().bottom + 12, f.getBoundingClientRect().top - m.getBoundingClientRect().top - 60);
+  gesperrt = performance.now() + 350; f.querySelector('h2').focus({preventScroll: true});
+}
+function weiter() { if (performance.now() < gesperrt) return; R.blick = null; lokal(); zeigen(true); }
+addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && K?.geprueft && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); weiter(); } });
+
+function ende() {
+  K = null; $('unten').hidden = true; $('zahl').textContent = ''; $('strich').firstElementChild.style.width = '100%';
+  const z = zaehlen(eintraege(R, A)), n = A.karten.length - z.offen, falsch = A.karten.filter(k => /falsch|weiss/.test(R.karten[k.id].ergebnis));
+  $('mitte').replaceChildren(...[
+    el('h1', {tabIndex: -1, textContent: n ? `Fertig. ${z.richtig} von ${n} beim ersten Mal richtig.` : 'Fertig.'}),
+    z.offen ? el('p', {className: 'leise', textContent: z.offen === 1 ? 'Eine Antwort bewertet dein Tutor.' : `${z.offen} Antworten bewertet dein Tutor.`}) : null,
+    el('div', {id: 'speicher', role: 'status'}),
+    aufgabeNeu ? knopf('Zur neuen Aufgabe', wechseln, true) : null,
+    falsch.length ? el('p', {className: 'leise', textContent: falsch.length === 1 ? 'Diese Karte lohnt sich nochmal:' : 'Diese Karten lohnen sich nochmal:'}) : null,
+    falsch.length ? el('ul', {id: 'liste'}, ...falsch.map(k => el('li', {textContent: kurz(k)}))) : null,
+    falsch.length ? knopf('Falsche nochmal', () => { for (const k of falsch) Object.assign(R.karten[k.id].ablauf, {dran: true, v: 0}); R.frei = true; R.rev++; lokal(); sichern(); zeigen(true); }, !aufgabeNeu) : null,
+    A.fehler.length ? el('p', {className: 'leise', textContent: `${A.fehler.length === 1 ? 'Eine Karte ließ' : A.fehler.length + ' Karten ließen'} sich nicht anzeigen. Sag im Chat Bescheid.`}) : null
+  ].filter(Boolean));
+  $('mitte').scrollTop = 0; $('mitte').querySelector('h1').focus({preventScroll: true}); neuZeigen(); standZeigen();
+}
+
+/* ---------- Tastatur ---------- */
+/* Direkt geöffnet meldet der Browser die sichtbare Höhe. In einem eingebetteten Rahmen tut er das nicht:
+   dort wird auf Touch-Geräten beim Tippen Platz für die Tastatur freigehalten, wenn der Fuß sonst darunter läge. */
+let imRahmen = true; try { imRahmen = window.top !== window; } catch {}
+function hoehe() {
+  const v = window.visualViewport, H = innerHeight, tippt = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) && !/radio|checkbox/.test(document.activeElement.type) && !document.activeElement.readOnly;
+  let h = H, o = 0;
+  if (v && Math.abs(v.scale - 1) < .02 && v.height < H - 80) { h = v.height; o = v.offsetTop; }
+  else if (tippt && beruehrbar && imRahmen && H > 420) h = Math.max(250, H - (innerWidth < 600 ? 385 : innerWidth > H ? 450 : 420));
+  const a = $('app'); a.style.height = h + 'px'; a.style.top = o + 'px'; a.classList.toggle('eng', h < 460);
+  if (tippt) K?.k.typ === 'bild' ? insBild(K.an) : sichtbar(document.activeElement);
+}
+// Knöpfe unten nehmen dem Feld den Fokus nicht weg. Sonst rutscht beim Antippen der Fuß unter dem Finger weg und der Tipp geht verloren.
+for (const n of ['pointerdown', 'mousedown']) $('unten').addEventListener(n, e => { if (e.target.closest('button')) e.preventDefault(); });
+addEventListener('focusin', hoehe); addEventListener('focusout', () => setTimeout(hoehe, 150)); addEventListener('resize', hoehe);
+window.visualViewport?.addEventListener('resize', hoehe); window.visualViewport?.addEventListener('scroll', hoehe);
+const groesse = new ResizeObserver(() => kaestenPassen()); groesse.observe($('mitte'));
+
+/* ---------- Aufgabe holen und wechseln ---------- */
+let aufgabeNeu = null, hoert = false, bereit = false;   // aufgabeNeu: wartet, solange noch an der alten Runde gearbeitet wird
+const neuZeigen = () => { $('neu').hidden = !aufgabeNeu || !K; };
+$('neuja').onclick = () => wechseln();
+async function beginnen(roh, a) {
+  if (R && R.runde !== a.runde && (nichtSicher() || R.entwurf)) { alt[R.runde] = ergebnis(R, A || aufgabeLesen(R.roh)); altLokal(); }
+  aufgabeNeu = null; beruehrt = false; geholt = false; fehler = ''; A = a;
+  if (R?.runde !== a.runde) R = neueRunde(roh, a);
+  const r = R, frisch = !Object.keys(r.karten).length && !r.entwurf;
+  if (!frisch) zeigen(); else still('Lädt', true);
+  sichern();
+  if (db) { try { await frist(holen(r), frisch ? 6000 : 15000); } catch {} }   // anderes Gerät weiter?
+  if (R === r && frisch && !K) { zeigen(!beruehrbar); }
+  if (R === r && nichtSicher()) sichern();
+}
+function wechseln() { if (aufgabeNeu) beginnen(aufgabeNeu.roh, aufgabeNeu.a); }
+function eingetroffen(roh) {
+  bereit = true;
+  const a = aufgabeLesen(roh);
+  if (!a.karten.length) { if (!R) still(a.fehler.length ? 'Diese Aufgabe lässt sich nicht anzeigen. Sag im Chat Bescheid.' : 'Gerade liegt keine Aufgabe hier. Schreib im Chat, was du üben willst.'); else if (!A) lokalZeigen(); return; }
+  if (R?.runde === a.runde) { aufgabeNeu = null; if (A) neuZeigen(); else beginnen(roh, a); return; }
+  aufgabeNeu = {roh, a};
+  if (A && beruehrt && K) neuZeigen(); else wechseln();   // mitten in der Arbeit fragt die Seite, sonst wechselt sie gleich
+}
+function lokalZeigen() { const a = aufgabeLesen(R.roh); if (a.karten.length) beginnen(R.roh, a); }
+const unerreichbar = () => { if (R && !A) lokalZeigen(); else if (!R) still('Die Aufgabe ist gerade nicht erreichbar.', false, knopf('Nochmal versuchen', () => db ? lauschen() : location.reload(), true)); };
+function lauschen() {
+  if (hoert) return; hoert = true;
+  if (!R) still('Lädt', true);
+  const t = setTimeout(() => { if (!bereit) unerreichbar(); }, 10000);
+  db.doc('aufgabe/aktuell').onSnapshot(s => {
+    if (!s.exists && s.metadata?.fromCache) return;
+    clearTimeout(t); eingetroffen(s.exists ? JSON.parse(JSON.stringify(s.data())) : {});
+  }, () => { clearTimeout(t); hoert = false; if (!bereit) unerreichbar(); });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { uhrAus(); return; }
+  if (K && !K.geprueft) uhrAn();
+  beruehrt = !!R?.entwurf && !aufgabeNeu;
+  if (aufgabeNeu) wechseln(); else if (db && R && A && !nichtSicher() && !laeuft) { geholt = false; holen(R).then(sichern, () => {}); }
+  if (db) { lauschen(); if (nichtSicher()) sichern(); }
+});
+addEventListener('beforeunload', e => { if (!K && nichtSicher()) { e.preventDefault(); e.returnValue = ''; } });
+
+function start(h) {
+  R = lager.get('runde') || h?.R || null; alt = lager.get('alt') || h?.alt || {};
+  if (!R?.runde || !R.karten) R = null;
+  still('Lädt', true);
+  const t = setTimeout(() => { if (R && !A && !bereit) lokalZeigen(); }, 3000);
+  setTimeout(() => { if (!db && !dbWeg) unerreichbar(); }, 15000);
+  let u = null; try { u = window.claude?.use?.('db'); } catch {}
+  Promise.resolve(u).catch(() => null).then(d => {
+    clearTimeout(t); db = d || null; dbWeg = !db;
+    if (!db) { unerreichbar(); sichern(); return; }
+    if (R && !A) setTimeout(() => { if (!A && !bereit) lokalZeigen(); }, 3000);
+    lauschen();
+  });
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({R, alt}));
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}
+</script>
+</body>
+</html>

@@ -91,9 +91,11 @@ These are the defaults. Where `_assistant/memory/lernvorlieben.md` or another me
   handwritten exams, typed answers for MC/theory). Grade like that course's exam would. Record the format and any course-specific
   practice preferences at the top of `_assistant/lernstand/<Kurs>.md` and follow them – they override these defaults.
   Practice and exam questions are never asked with choice buttons (AskUserQuestion): MC options go as plain text
-  a), b), c) …, the student types the letter(s), and nothing hints at the right one.
-- **Rechenblatt:** Mit Tablet kommt alles, was gezeichnet oder von Hand mehr Sinn ergibt (Diagramme, Modelle, Skizzen, Tabellen,
-  Rechnungen), in jedem Fach auf das Rechenblatt, auch wenn ohne `/klausur` geübt wird. Ablauf und Prüfung, ob es geht: `/klausur`, Abschnitt 0. Geht es nicht: Papier und Foto.
+  a), b), c) …, the student types the letter(s), and nothing hints at the right one. Only the Abfrageblatt may show options to tap.
+- **Zwei Blätter zum Üben, in jedem Fach, auch ohne `/klausur`:** Begriffe, Listen, Lücken, Bilder beschriften und Auswahlfragen
+  kommen auf das Abfrageblatt (Handy, PC, Tablet). Was gezeichnet oder von Hand mehr Sinn ergibt (Diagramme, Modelle, Skizzen,
+  Tabellen, Rechnungen), kommt mit Tablet auf das Rechenblatt. Erklärungen und "Warum"-Fragen bleiben im Chat. Ablauf und
+  Prüfung, ob es geht: `/klausur`, Abschnitt 0. Geht es nicht: Chat, Papier und Foto.
 - **Photos:** read carefully; if a spot is illegible, ask – never guess what they wrote.
 - **Their weaknesses come only from their own work.** Names and points on exams in the Altklausuren belong to other students.
 - **Language:** reply in the language the student writes in. Study material (Lernzettel, mock exams) goes in the course's
@@ -118,10 +120,10 @@ _assistant/lernstand/<Kurs>.md       per-course knowledge state and mistake log
 _assistant/notes/<Kurs>/             generated Lernzettel, Klausuranalysen, Probeklausuren (+ Lösungen), trainers
 _assistant/memory/                   learning preferences
 _assistant/tools/                    sync.py (indexer), moodle_fetch.py, folien_auszug.py, auto_fetch.ps1, update.py, paths.py,
-                                     rechenblatt/ (worksheet page: template + how to use it)
+                                     rechenblatt/, abfrageblatt/ (drawing and quiz page: template + how to use it)
 _assistant/RULES.md                  these rules (replaced by /update)
 _assistant/VERSION                   installed version of the assistant
-_assistant/config.json               Moodle address, language of the generated Moodle files (de/en), the student's Rechenblatt
+_assistant/config.json               Moodle address, language of the generated Moodle files (de/en), the student's Rechenblatt and Abfrageblatt
 ```
 `text/`, `FILES.md`, `INDEX.md`, `CHANGELOG.md`, `manifest.json` are generated – don't edit.
 

@@ -45,6 +45,7 @@ Fill the example column with real short names from the course table in `AGENTS.m
 Then one line: *Ohne Befehl geht auch alles – einfach fragen ("erklär mir AVL-Bäume", "wo war die Folie zu Deckungsbeitrag?").*
 And one line: *Tipp: pro Fach eine eigene Session in diesem Ordner starten – dann bleibt jede Unterhaltung bei einem Fach.*
 If `rechenblatt` in `_assistant/config.json` has a `link`, one more line: *Dein Rechenblatt zum Rechnen und Zeichnen: <link>*
+The same for `abfrageblatt` with a `link`: *Dein Abfrageblatt zum Abfragen: <link>*
 
 ## 3. Empfehlung
 

@@ -120,6 +120,20 @@ comes from. It fetches GitHub repos itself. Otherwise, put the files into the su
 year group shares (Google Drive, OneDrive, Discord, WhatsApp). Ask students from higher semesters or your year's group
 chat. Then just copy them into the `Altklausuren` folder and type `/sync`.
 
+### Quiz page (Abfrageblatt): on your phone, PC or tablet
+
+With Claude, you practise terms, gap texts, code with gaps, images to label and choice questions on your own page in the
+browser, for example in the warm-up:
+
+1. At the first suitable round, Claude creates your quiz page and sends you the link. It always stays the same.
+2. Open it on any device and sign in with the same Claude account.
+3. After each card you see whether it is right. Wrong cards come back at the end.
+4. When the page says "Gespeichert" (saved), write "fertig" or "done" in the chat. Claude looks at your mistakes and
+   remembers them.
+
+The buttons on the page are in German. Would you rather be quizzed in the chat? Just say so. In ChatGPT, quizzes always run
+in the chat.
+
 ### Worksheet (Rechenblatt): draw and calculate on your tablet
 
 With Claude and a tablet, you solve everything that makes more sense drawn than typed on squared paper in the browser:
@@ -148,8 +162,9 @@ File and folder names are German. They stay as they are.
 ## Privacy
 
 Your Moodle login is stored only on your PC (outside the study folder) and is never shown to Claude. Claude only reads
-the files in this folder that it is working with. Your worksheet is a private page in your Claude account. The tasks and
-answers on it are stored with Claude, and only you can see them unless you share the page. Updates come only from
+the files in this folder that it is working with. Your quiz page and your worksheet are private pages in your
+Claude account. The tasks and answers on them are stored with Claude, and only you can see them unless you share the pages.
+Updates come only from
 github.com/Tobeiyyy/studien-assistent and are never installed without your yes.
 
 ## Updating
