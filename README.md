@@ -23,6 +23,7 @@ Ein Lern-Assistent, der in deinem Studienordner lebt:
   - oder **ChatGPT Plus** (oder höher) – ChatGPT **Gratis** geht auch, reicht zum Ausprobieren, für echte
     Prüfungsvorbereitung aber eher knapp
 - ca. 20 Minuten für die Einrichtung
+- wenn du hast: ein Tablet, am besten mit Stift, für das Rechenblatt (nur mit Claude, siehe unten)
 
 Programmieren oder ein Terminal brauchst du nicht. Der Assistent installiert alles Nötige selbst.
 Für Präsentationen (`/praesi`) ist PowerPoint hilfreich – dann prüft der Assistent jede Folie, bevor du sie bekommst.
@@ -114,6 +115,31 @@ kommen – GitHub-Repos holt er selbst, sonst legst du die Dateien in den Ordner
 geteilt wird (Google Drive, OneDrive, Discord, WhatsApp). Frag ältere Semester oder deine Jahrgangsgruppe. Dann
 einfach in den Ordner `Altklausuren` kopieren und `/sync` tippen.
 
+### Abfrageblatt: abfragen lassen am Handy, PC oder Tablet
+
+Mit Claude übst du Begriffe, Lückentexte, Code mit Lücken, Bilder zum Beschriften und Auswahlfragen auf einer eigenen Seite im
+Browser, zum Beispiel beim Aufwärmen:
+
+1. Bei der ersten passenden Runde legt dir Claude dein Abfrageblatt an und schickt dir den Link. Er bleibt immer gleich.
+2. Öffne ihn auf einem Gerät deiner Wahl. Melde dich dort mit demselben Claude-Konto an.
+3. Du siehst nach jeder Karte, ob es stimmt. Falsche Karten kommen am Ende nochmal.
+4. Steht am Ende „Gespeichert“, schreib im Chat „fertig“. Claude schaut sich deine Fehler an und merkt sie sich.
+
+Du willst lieber im Chat abgefragt werden? Sag es einfach. In ChatGPT läuft die Abfrage immer im Chat.
+
+### Rechenblatt: zeichnen und rechnen am Tablet
+
+Mit Claude und einem Tablet löst du alles, was gezeichnet mehr Sinn ergibt als getippt, auf einem karierten Blatt im
+Browser: Diagramme und Modelle, Netzpläne, Skizzen, Tabellen und Rechnungen.
+
+1. Bei der ersten passenden Aufgabe fragt Claude nach deinem Tablet und legt dir dein Rechenblatt an.
+2. Öffne den Link am Tablet und melde dich mit demselben Claude-Konto an. Der Link bleibt immer gleich.
+3. Die Aufgabe steht schon auf dem Blatt. Schreib mit Stift oder Finger direkt hinein.
+4. Tipp auf **Fertig**, warte auf den grünen Haken und schreib im Chat „fertig“. Claude liest deine Lösung und korrigiert sie.
+
+Auch Probeklausuren mit solchen Aufgaben laufen so. Ohne Tablet oder mit ChatGPT arbeitest du auf Papier und schickst ein Foto.
+Du hast später doch ein Tablet? Sag einfach „ich habe jetzt ein Tablet“.
+
 ## Was wo liegt
 
 - `Semester …/<Fach>/` – deine Moodle-Unterlagen; `Moodle-Infos.md` darin: Ankündigungen, Abgaben, Noten
@@ -125,7 +151,9 @@ einfach in den Ordner `Altklausuren` kopieren und `/sync` tippen.
 ## Datenschutz
 
 Dein Moodle-Zugang wird nur auf deinem PC gespeichert (nicht im Studienordner) und nie an Claude gezeigt. Claude liest
-nur die Dateien in diesem Ordner, mit denen er gerade arbeitet. Updates kommen nur von
+nur die Dateien in diesem Ordner, mit denen er gerade arbeitet. Dein Abfrageblatt und dein Rechenblatt sind private
+Seiten in deinem Claude-Konto. Aufgaben und Antworten darauf liegen bei Claude und sind nur für dich sichtbar, solange du
+die Seiten nicht teilst. Updates kommen nur von
 github.com/Tobeiyyy/studien-assistent und werden nie ohne dein Ja installiert.
 
 ## Update

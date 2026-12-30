@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rechenblatt</title>
+<meta name="claude:search" content="Ein kariertes Rechenblatt zum Schreiben mit dem Stift auf dem Tablet. Die Aufgabe ist samt Tabellen oder Bild auf das Papier gedruckt, geschrieben wird direkt hinein und darunter. Die Seiten liegen untereinander und lassen sich mit dem Finger scrollen, dazu gibt es Stift, Radierer und Zurück. Ein Tipp auf Fertig speichert alle beschriebenen Seiten als Bilder. Auch: Heft, Whiteboard, Notizblock, Handschrift, Abgabe.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191d);--ink:light-dark(#15181e,#eceef2);--leise:light-dark(#5b6270,#a4abb8);--linie:light-dark(#d9dde4,#33373f);--tipp:light-dark(#eef0f4,#262a31);--blau:light-dark(#1f3fbf,#8fa6ff);--aufblau:light-dark(#fff,#0f1530);--rot:light-dark(#b3261e,#ff9d94);--tisch:light-dark(#e6e9ee,#0e0f12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:10px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blau);outline-offset:-3px}
+button:disabled{opacity:.35;cursor:default}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+#leiste{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:4px 12px;border-bottom:1px solid var(--linie)}
+#leiste>div{display:flex;align-items:center;gap:4px}
+.w{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;height:52px;padding:0 6px;font-size:13px;line-height:1.2;white-space:nowrap}
+.w[aria-pressed=true]{background:var(--tipp);color:var(--blau);font-weight:650;box-shadow:inset 0 0 0 2px var(--blau)}
+#mitte{flex:1;justify-content:center}
+#mitte{gap:12px!important}
+#zur{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;font-size:15px;font-weight:600;background:var(--tipp)}
+#zur span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#zur svg{width:18px;height:18px}
+#stand{flex:none;font-size:15px;color:var(--leise);font-variant-numeric:tabular-nums}
+#fertig{height:48px;min-width:112px;padding:0 20px;background:var(--blau);color:var(--aufblau);font-weight:650;font-size:17px}
+#fertig:disabled{opacity:.7}
+@media(max-width:759px){#leiste{padding:4px 8px;justify-content:space-between}#mitte{order:3;flex:none;width:100%;justify-content:space-between}}
+@media(max-width:430px){.w{min-width:54px;padding:0 3px}#leiste>div{gap:1px}#fertig{min-width:88px;padding:0 12px}}
+
+#papier{flex:1;position:relative;overflow:hidden;background:var(--tisch);touch-action:none;cursor:crosshair}
+#rolle{position:absolute;left:0;top:0;width:100%;will-change:transform}
+canvas{position:absolute;left:0;display:block}
+#balken{position:absolute;right:3px;top:0;width:5px;border-radius:3px;background:rgba(21,24,30,.45);opacity:0;transition:opacity .4s;pointer-events:none}
+#balken.an{opacity:1;transition:none}
+#ring{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px;border:2px solid #15181e;border-radius:50%;background:rgba(21,24,30,.08);pointer-events:none}
+#meldung{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:12px;background:#15181e;color:#fff;font-size:17px;line-height:1.35;pointer-events:none}
+#meldung p{flex:1 1 0;min-width:min(200px,60vw);max-width:44ch;margin:0;white-space:pre-line}
+#meldung.laedt,#meldung.gut{flex-wrap:nowrap;gap:16px;padding:16px 20px;font-size:19px;font-weight:600;box-shadow:0 6px 24px rgba(10,12,16,.35)}
+#meldung.gut{background:#17663a}
+#meldung.laedt p,#meldung.gut p{flex:0 1 auto}
+#meldung>i,#meldung>svg{display:none;flex:none;width:36px;height:36px}
+#meldung.laedt>i,#meldung.gut>svg{display:block}
+.kreis{border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:dreh .9s linear infinite}
+#fertig .kreis{display:inline-block;width:18px;height:18px;border-width:3px;margin-right:8px;vertical-align:-3px;border-color:color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor}
+@keyframes dreh{to{transform:rotate(360deg)}}
+@keyframes puls{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.kreis{animation:puls 2s ease-in-out infinite}}
+#meldung.fehler{background:#9d1c15;pointer-events:auto}
+#meldung button{min-height:44px;padding:0 14px;background:#fff;color:#15181e;font-weight:650}
+#meldung #zu{background:none;color:#fff}
+
+dialog{border:0;border-radius:16px;padding:20px;width:min(400px,calc(100% - 32px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,16,.5)}
+dialog h2{margin:0 0 6px;font-size:20px;line-height:1.25}
+dialog p{margin:0 0 16px;color:var(--leise)}
+dialog div{display:grid;gap:8px}
+dialog button{min-height:48px;padding:8px 14px;background:var(--tipp);font-weight:600}
+dialog .weg{color:var(--rot)}
+</style>
+</head>
+<body>
+<nav id="leiste" aria-label="Werkzeuge">
+  <div>
+    <button class="w" id="stift" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16.5 4.500l3 3L8 19z"/><path d="M14 7l3 3"/></svg>Stift</button>
+    <button class="w" id="radierer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 19.500l-4-4a1.500 1.500 0 010-2l8.500-8.500a1.500 1.500 0 012 0l4.500 4.500a1.500 1.500 0 010 2l-8 8z"/><path d="M9 9l6.500 6.500M8.500 19.500H20"/></svg>Radierer</button>
+    <button class="w" id="undo" aria-label="Zurück, letzten Schritt rückgängig machen" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.500 5.500 0 010 11H9"/></svg>Zurück</button>
+    <button class="w" id="leeren" aria-label="Seite leeren" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/></svg>Leeren</button>
+  </div>
+  <div id="mitte">
+    <button id="zur" aria-label="Zur Aufgabe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg><span></span></button>
+    <span id="stand" aria-live="polite">Seite 1 von 1</span>
+  </div>
+  <button id="fertig">Fertig</button>
+</nav>
+
+<main id="papier" aria-label="Kariertes Blatt zum Schreiben">
+  <div id="rolle"></div>
+  <div id="balken"></div>
+  <div id="ring" hidden></div>
+  <div id="meldung" role="status" hidden><i class="kreis"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.500"/></svg><p id="mtext"></p><button id="nochmal">Nochmal versuchen</button><button id="zu">Schließen</button></div>
+</main>
+
+<dialog id="frage" aria-labelledby="fragetitel">
+  <h2 id="fragetitel">Diese Seite leeren?</h2>
+  <p>Die Aufgabe bleibt stehen. Mit Zurück holst du deine Schrift wieder, solange das Blatt offen ist.</p>
+  <div>
+    <button class="weg" id="ja">Seite leeren</button>
+    <button class="weg" id="jaalle">Alle Seiten leeren</button>
+    <button id="nein">Abbrechen</button>
+  </div>
+</dialog>
+
+<script>
+{
+/* Gespeicherte Daten (db):
+   aufgabe/aktuell  {title, text?, blocks?}           schreibt der Tutor, Form siehe README
+   abgabe/letzte    {zeit, uhrzeit, anzahl, seiten}   schreibt "Fertig", Bilder liegen als Assets
+   entwurf/heft, entwurf/<seite>.<teil>               Sicherung: Striche (t), gedruckte Aufgabe (a) */
+const $ = id => document.getElementById(id);
+const papier = $('papier'), rolle = $('rolle'), balken = $('balken'), ring = $('ring');
+const KARO = 24, TINTE = '#1c3a9c', DRUCK = '#24262b', RAND = '#cbd6e4', RADIUS = 14, SCHRITTE = 200;
+const HOCH = 46 * KARO, FUGE = 12;   // Mindesthöhe einer Seite, Abstand zwischen Seiten
+
+/* ---------- Heft ---------- */
+const neueId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const leereSeite = () => ({id: neueId(), w: 0, a: null, s: [], rev: 0, dirty: false, teile: 0, asset: null, abg: ''});
+let seiten = [leereSeite()], cur = 0;           // cur: Seite in der Mitte des Bildes
+let stand = 0, gesichert = 0;                      // Zeitpunkt der letzten Änderung, und bis wohin db sie kennt
+let schritte = [];                                 // Undo: Seite + Strichliste davor
+const leer = p => !p.s.length && !p.a;
+const benutzt = p => schritte.some(z => z.id === p.id);
+
+// Ein Strich ist {d:[x,y,druck, x,y,druck, ...], b:[links,oben,rechts,unten]}. Strichlisten werden nie verändert, nur ersetzt.
+const strich = d => {
+  const b = [1e9, 1e9, 0, 0];
+  for (let i = 0; i < d.length; i += 3) {
+    b[0] = Math.min(b[0], d[i]); b[1] = Math.min(b[1], d[i + 1]);
+    b[2] = Math.max(b[2], d[i]); b[3] = Math.max(b[3], d[i + 1]);
+  }
+  return {d, b};
+};
+// Text: erster Punkt absolut, danach Unterschiede; x und y in Achtelpixeln, Druck in Zwanzigsteln.
+const packen = s => s.map(({d}) => {
+  let x = 0, y = 0, p = 0, o = [];
+  for (let i = 0; i < d.length; i += 3) {
+    const a = Math.round(d[i] * 8), b = Math.round(d[i + 1] * 8), c = Math.round(d[i + 2] * 20);
+    o.push(a - x, b - y, c - p); x = a; y = b; p = c;
+  }
+  return o.join(' ');
+}).join(';');
+const auspacken = t => !t ? [] : t.split(';').map(z => {
+  const o = z.split(' ').map(Number); let x = 0, y = 0, p = 0;
+  for (let i = 0; i + 2 < o.length; i += 3) {
+    x += o[i]; y += o[i + 1]; p += o[i + 2];
+    o[i] = x / 8; o[i + 1] = y / 8; o[i + 2] = p / 20;
+  }
+  return strich(o);
+}).filter(k => k.d.length >= 3 && k.d.every(Number.isFinite));
+const pruefsumme = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length + '-' + h.toString(36); };
+
+/* ---------- Zeichnen ---------- */
+let vw = 0, vh = 0, dpr = 1, oben = 0, gesamt = 0;   // oben: wie weit gescrollt ist
+
+const breite = p => 2.3 * (.6 + .8 * p);
+// Zeichnet den Abschnitt, der mit Punkt i (Index in Dreierschritten) fertig wird.
+function abschnitt(c, d, i) {
+  const x = d[i], y = d[i + 1];
+  c.lineWidth = breite(d[i + 2]);
+  c.beginPath();
+  if (i === 0) { c.moveTo(x, y); c.lineTo(x + .01, y); }
+  else if (i === 3) { c.moveTo(d[0], d[1]); c.lineTo((d[0] + x) / 2, (d[1] + y) / 2); }
+  else {
+    const px = d[i - 3], py = d[i - 2];
+    c.moveTo((d[i - 6] + px) / 2, (d[i - 5] + py) / 2);
+    c.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
+  }
+  c.stroke();
+}
+function ende(c, d) {
+  const n = d.length;
+  if (n < 6) { c.lineWidth = 4; c.beginPath(); c.moveTo(d[0], d[1]); c.lineTo(d[0] + .01, d[1]); c.stroke(); return; }   // Komma, Malpunkt, i-Punkt
+  c.lineWidth = breite(d[n - 1]);
+  c.beginPath(); c.moveTo((d[n - 6] + d[n - 3]) / 2, (d[n - 5] + d[n - 2]) / 2); c.lineTo(d[n - 3], d[n - 2]); c.stroke();
+}
+function tinte(c) { c.strokeStyle = TINTE; c.lineCap = c.lineJoin = 'round'; }
+function striche(c, liste) { tinte(c); for (const {d} of liste) { for (let i = 0; i < d.length; i += 3) abschnitt(c, d, i); ende(c, d); } }
+function karo(c, x0, y0, x1, y1, dick) {
+  c.fillStyle = '#fff'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  c.strokeStyle = RAND; c.lineWidth = dick; c.beginPath();
+  for (let x = Math.ceil(x0 / KARO) * KARO; x <= x1; x += KARO) { c.moveTo(x, y0); c.lineTo(x, y1); }
+  for (let y = Math.ceil(y0 / KARO) * KARO; y <= y1; y += KARO) { c.moveTo(x0, y); c.lineTo(x1, y); }
+  c.stroke();
+}
+
+/* ---------- Gedruckte Aufgabe ---------- */
+const liste = v => Array.isArray(v) ? v : [];
+const wort = v => v === null || v === undefined ? '' : String(v);
+const zeilen = v => liste(v).map(z => liste(z).map(wort));
+// Bringt jede Aufgabe auf dieselbe Form. Alte Aufgaben mit title und text werden zu einem Textblock.
+function normal(a) {
+  const blocks = [];
+  if (wort(a?.text).trim()) blocks.push({type: 'text', text: wort(a.text).trim()});
+  for (const b of liste(a?.blocks)) {
+    if (b?.type === 'text') blocks.push({type: 'text', text: wort(b.text).trim()});
+    else if (b?.type === 'transport') blocks.push({type: 'transport', rows: liste(b.rows).map(wort), cols: liste(b.cols).map(wort), supply: liste(b.supply).map(wort), demand: liste(b.demand).map(wort),
+      cost: zeilen(b.cost), qty: zeilen(b.qty), mark: liste(b.mark).map(wort), supplyHead: wort(b.supplyHead ?? 'Angebot'), demandHead: wort(b.demandHead ?? 'Bedarf')});
+    else if (b?.type === 'table') blocks.push({type: 'table', head: liste(b.head).map(wort), rows: zeilen(b.rows)});
+    else if (b?.type === 'image') blocks.push({type: 'image', asset: /^[\w-]+$/.test(wort(b.asset)) ? b.asset : '', width: +b.width || 0});
+    else blocks.push({type: 'text', text: '(Dieser Teil der Aufgabe lässt sich nicht anzeigen.)'});
+  }
+  const title = wort(a?.title).trim();
+  return {kenn: pruefsumme(JSON.stringify([title, blocks])), title, blocks};
+}
+const bilder = new Map();   // Asset-ID -> Promise auf {img, sauber} oder null
+const alsBild = src => new Promise((ja, nein) => { const m = new Image(); m.onload = () => ja(m); m.onerror = nein; m.src = src; });
+function bildLaden(id) {
+  if (!id) return Promise.resolve(null);
+  if (!bilder.has(id)) {
+    const v = (async () => {
+      try { const r = await fetch('/_blob/' + id); if (!r.ok) throw r.status; return {img: await alsBild(URL.createObjectURL(await r.blob())), sauber: true}; }
+      catch { try { return {img: await alsBild('/_blob/' + id), sauber: false}; } catch { bilder.delete(id); return null; } }
+    })();
+    bilder.set(id, v); v.then(b => { v.fertig = b; if (b) for (const p of blaetter.keys()) if (p.a?.blocks.some(k => k.asset === id)) malen(p); });
+  }
+  return bilder.get(id);
+}
+
+// Setzt die Aufgabe für eine Blattbreite W. Solange auf der Seite nichts steht, folgt W dem Bildschirm, danach bleibt es fest,
+// damit der Druck nicht unter der Schrift wegrutscht. Maße hier nur ändern, wenn alte Blätter egal sind.
+const schrift = (g, fett) => `${fett ? 'bold ' : ''}${g}px Arial, Helvetica, sans-serif`;
+const probe = document.createElement('canvas').getContext('2d');
+const lang = (z, f) => { probe.font = f; return probe.measureText(z).width; };
+const rauf = v => Math.ceil(v / KARO - .001) * KARO;
+function umbruch(text, f, max) {
+  const aus = [];
+  for (const absatz of text.split('\n')) {
+    let z = '';
+    for (let w of absatz.split(' ')) {
+      if (z && lang(z + ' ' + w, f) > max) { aus.push(z); z = ''; }
+      while (lang(w, f) > max && w.length > 1) { let n = w.length - 1; while (n > 1 && lang(w.slice(0, n), f) > max) n--; aus.push(w.slice(0, n)); w = w.slice(n); }
+      z = z ? z + ' ' + w : w;
+    }
+    aus.push(z);
+  }
+  return aus;
+}
+function setzer(a, W) {
+  const L = KARO, max = Math.min(W - 2 * L, 760), tun = [];
+  let y = L, rechts = L;
+  const text = (z, x, my, f, wo = 'left') => tun.push(c => { c.font = f; c.fillStyle = DRUCK; c.textAlign = wo; c.textBaseline = 'middle'; c.fillText(z, x, my + 1); });
+  const flaeche = (x, o, b, h, farbe) => tun.push(c => { c.fillStyle = farbe; c.fillRect(x, o, b, h); });
+  const kasten = (x, o, b, h, dick) => tun.push(c => { c.strokeStyle = DRUCK; c.lineWidth = dick; c.lineJoin = 'miter'; c.strokeRect(x, o, b, h); });
+  const absatz = (s, f) => {
+    const l = umbruch(s, f, max);
+    flaeche(0, y - L / 2, 1e5, (l.length + 1.5) * L, '#fff');
+    l.forEach((z, i) => { text(z, L, y + (i + .5) * L, f); rechts = Math.max(rechts, L + lang(z, f)); });
+    y += l.length * L;
+  };
+  if (a.title) { flaeche(0, 0, 1e5, L, '#fff'); absatz(a.title, schrift(19, true)); y += L / 2; flaeche(0, y - L / 2, 1e5, L, '#fff'); y += L / 2; }
+  for (const b of a.blocks) {
+    if (b.type === 'text') { if (b.text) { absatz(b.text, schrift(17)); y += L; } }
+    else if (b.type === 'transport') {
+      const n = b.cols.length, m = b.rows.length, f = schrift(17, true), g = schrift(24), k = schrift(16), kopf = rauf(Math.max(48, ...[...b.rows, b.demandHead].map(z => lang(z, f) + 20)));
+      const seit = rauf(Math.max(72, ...[b.supplyHead, ...b.supply].map(z => lang(z, f) + 20)));
+      const bz = Math.max(72, Math.min(144, Math.floor((W - 2 * L - kopf - seit) / Math.max(n, 1) / L) * L)), hz = 4 * L, x0 = L + kopf, y0 = y + 2 * L;
+      flaeche(L, y, kopf + n * bz + seit, 4 * L + m * hz, '#fff');
+      b.cols.forEach((z, j) => text(z, x0 + (j + .5) * bz, y + L, f, 'center'));
+      if (b.supply.length) text(b.supplyHead, x0 + n * bz + seit / 2, y + L, f, 'center');
+      b.rows.forEach((z, i) => {
+        const o = y0 + i * hz;
+        text(z, L + kopf / 2, o + hz / 2, f, 'center');
+        b.cols.forEach((s, j) => {
+          const x = x0 + j * bz, preis = b.cost[i]?.[j] || '', menge = b.qty[i]?.[j] || '';
+          if (b.mark[0] === z && b.mark[1] === s) flaeche(x, o, bz, hz, '#ffef9e');
+          kasten(x, o, bz, hz, 1.2);
+          if (preis) { const bp = Math.max(32, lang(preis, k) + 14); flaeche(x + bz - bp, o, bp, 28, '#fff'); kasten(x + bz - bp, o, bp, 28, 1.2); text(preis, x + bz - bp / 2, o + 14, k, 'center'); }
+          if (menge) text(menge, x + bz / 2, o + hz * .58, g, 'center');
+        });
+        if (b.supply[i]) text(b.supply[i], x0 + n * bz + seit / 2, o + hz / 2, schrift(20), 'center');
+      });
+      kasten(x0, y0, n * bz, m * hz, 2.4);
+      if (b.demand.length) { text(b.demandHead, L + kopf / 2, y0 + m * hz + L, f, 'center'); b.demand.forEach((z, j) => text(z, x0 + (j + .5) * bz, y0 + m * hz + L, schrift(20), 'center')); }
+      rechts = Math.max(rechts, x0 + n * bz + seit); y = y0 + m * hz + 3 * L;
+    }
+    else if (b.type === 'table') {
+      const n = Math.max(b.head.length, ...b.rows.map(z => z.length), 1), f = schrift(17), ff = schrift(17, true), alle = [...(b.head.length ? [b.head] : []), ...b.rows];
+      const art = (i, j) => (i === 0 && b.head.length) || j === 0 ? ff : f;
+      const br = Array.from({length: n}, (_, j) => rauf(Math.min(j ? 192 : 264, Math.max(j ? 96 : 72, ...alle.map((z, i) => lang(z[j] || '', art(i, j)) + 24)))));
+      const frei = Math.floor((W - 2 * L - br.reduce((x, y) => x + y, 0)) / Math.max(n - 1, 1) / L) * L;
+      for (let j = 1; j < n && frei > 0; j++) br[j] = Math.max(br[j], Math.min(144, br[j] + frei));   // Platz zum Schreiben
+      const ges = br.reduce((x, y) => x + y, 0);
+      const satz = alle.map((z, i) => br.map((w, j) => umbruch(z[j] || '', art(i, j), w - 20))), o0 = y;
+      flaeche(L, y, ges, satz.reduce((x, z) => x + Math.max(2, ...z.map(l => l.length + 1)) * L, 0), '#fff');
+      satz.forEach((z, i) => {
+        const h = Math.max(2, ...z.map(l => l.length + 1)) * L; let x = L;
+        z.forEach((l, j) => {
+          if (i === 0 && b.head.length) flaeche(x, y, br[j], h, '#eceef1');
+          kasten(x, y, br[j], h, 1.2);
+          l.forEach((s, q) => { if (s) text(s, j ? x + br[j] / 2 : x + 10, y + h / 2 + (q - (l.length - 1) / 2) * L, art(i, j), j ? 'center' : 'left'); });
+          x += br[j];
+        });
+        y += h;
+      });
+      kasten(L, o0, ges, y - o0, 2.4);
+      rechts = Math.max(rechts, L + ges); y += L;
+    }
+    else if (b.type === 'image') {
+      const iw = b.iw || 480, ih = b.ih || 192, w = Math.min(b.width || iw, W - 2 * L), h = ih * w / iw, o = y;
+      bildLaden(b.asset);
+      flaeche(L, o, w, h, '#fff');
+      tun.push((c, ex) => {
+        const d = bilder.get(b.asset)?.fertig;
+        if (d && (d.sauber || !ex)) { const q = Math.min(w / d.img.naturalWidth, h / d.img.naturalHeight); return c.drawImage(d.img, L, o, d.img.naturalWidth * q, d.img.naturalHeight * q); }
+        c.strokeStyle = DRUCK; c.lineWidth = 1.2; c.strokeRect(L, o, w, h);
+        c.font = schrift(16); c.fillStyle = DRUCK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(d ? 'Bild: ' + b.asset : 'Das Bild fehlt gerade.', L + 12, o + 24, w - 24);
+      });
+      rechts = Math.max(rechts, L + w); y += rauf(h) + L;
+    }
+  }
+  return {W, rechts: Math.ceil(rechts) + L, unten: y, malen: (c, ex) => tun.forEach(f => f(c, ex))};
+}
+function druckbild(p) {
+  if (!p.a) return null;
+  if (!p.satz || p.satz.W !== p.w || p.satz.a !== p.a) p.satz = {...setzer(p.a, p.w), a: p.a};
+  return p.satz;
+}
+
+/* ---------- Seiten untereinander ---------- */
+const blaetter = new Map();   // Seite -> Zeichenfläche, nur für Seiten in der Nähe des Bildausschnitts
+function malen(p) {
+  const c = blaetter.get(p); if (!c) return;
+  const k = c.k; k.setTransform(c.dpr * p.f, 0, 0, c.dpr * p.f, 0, 0);
+  karo(k, 0, 0, p.b, p.h, 1 / p.f);
+  druckbild(p)?.malen(k);
+  striche(k, p.s);
+}
+let geplant = 0;
+const malenBald = p => { if (!geplant) geplant = requestAnimationFrame(() => { geplant = 0; malen(p); }); };
+
+// Maße einer Seite: gleichmäßig verkleinert, wenn Schrift oder Druck sonst rechts hinausfielen, nie verzerrt.
+function passen(p) {
+  if (!p.s.length || !p.w) p.w = Math.round(vw);
+  let rechts = 1, unten = 1;
+  for (const {b} of p.s) { rechts = Math.max(rechts, b[2] + 1); unten = Math.max(unten, b[3] + 1); }
+  const d = druckbild(p);
+  if (d) { rechts = Math.max(rechts, d.rechts); unten = Math.max(unten, d.unten + 16 * KARO); }
+  p.f = Math.min(1, vw / rechts); p.b = vw / p.f; p.h = Math.max(HOCH, rauf(unten));
+}
+function lage() {
+  let y = 0;
+  for (const p of seiten) { if (!p.f) passen(p); p.y = y; y += p.h * p.f + FUGE; }
+  gesamt = y - FUGE;
+}
+function zeigen() {
+  oben = Math.max(0, Math.min(oben, gesamt - vh));
+  rolle.style.transform = `translate3d(0,${-oben}px,0)`;
+  const da = new Set(seiten);
+  for (const [p, c] of blaetter) if (!da.has(p) || p.y > oben + vh * 2 || p.y + p.h * p.f < oben - vh) { c.remove(); c.width = c.height = 0; blaetter.delete(p); }
+  seiten.forEach((p, i) => {
+    const hoehe = p.h * p.f;
+    if (p.y <= oben + vh / 2) cur = i;
+    if (p.y > oben + vh * 1.5 || p.y + hoehe < oben - vh * .5) return;
+    let c = blaetter.get(p);
+    if (!c) { c = document.createElement('canvas'); c.k = c.getContext('2d'); blaetter.set(p, c); rolle.append(c); }
+    const art = [vw, hoehe, p.f, dpr].join();
+    if (c.art !== art) {
+      c.art = art; c.dpr = Math.min(dpr, Math.sqrt(16e6 / (vw * hoehe)));
+      c.width = Math.round(vw * c.dpr); c.height = Math.round(hoehe * c.dpr);
+      c.style.width = vw + 'px'; c.style.height = hoehe + 'px'; malen(p);
+    }
+    c.style.top = p.y + 'px';
+  });
+  $('stand').textContent = `Seite ${cur + 1} von ${seiten.length}`;
+}
+let ruhe = 0;
+function rollen(y) {
+  oben = y; zeigen();
+  if (gesamt > vh) { balken.style.height = Math.max(30, vh * vh / gesamt) + 'px'; balken.style.transform = `translateY(${oben / (gesamt - vh) * (vh - Math.max(30, vh * vh / gesamt))}px)`; balken.classList.add('an'); }
+  clearTimeout(ruhe); ruhe = setTimeout(() => { balken.classList.remove('an'); heftLokal(); }, 500);
+}
+function hinzeigen(p, b) {   // scrollt nur, wenn die Stelle nicht zu sehen ist
+  const o = p.y + b[1] * p.f, u = p.y + b[3] * p.f;
+  if (o < oben || u > oben + vh) rollen((o + u) / 2 - vh / 2);
+}
+function auffuellen() {   // unten ist immer genau eine leere Seite
+  while (seiten.length > 1 && leer(seiten[seiten.length - 1]) && leer(seiten[seiten.length - 2]) && !benutzt(seiten[seiten.length - 1])) seiten = seiten.slice(0, -1);
+  if (!leer(seiten[seiten.length - 1])) seiten = [...seiten, leereSeite()];
+  lage(); zeigen();
+}
+function ordnen() {
+  beenden();
+  const r = papier.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
+  const p = seiten.find(p => p.y + p.h * p.f + FUGE > oben), anteil = p && p.f ? (oben - p.y) / (p.h * p.f) : 0;
+  vw = r.width; vh = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
+  seiten.forEach(passen); lage();
+  if (p && p.f) oben = p.y + anteil * p.h * p.f;
+  zeigen();
+}
+
+/* ---------- Bedienung ---------- */
+const lager = {
+  get(k) { try { return localStorage.getItem('rechenblatt.' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('rechenblatt.' + k, v); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem('rechenblatt.' + k); } catch {} }
+};
+let radieren = false, stiftDa = lager.get('stift') === '1', akt = null;
+
+function leiste() {
+  $('stift').setAttribute('aria-pressed', !radieren);
+  $('radierer').setAttribute('aria-pressed', radieren);
+  $('undo').disabled = !schritte.length;
+  $('leeren').disabled = !seiten.some(p => p.s.length);
+  const a = mitAufgabe(); $('zur').hidden = !a;
+  if (a) $('zur').lastElementChild.textContent = a.a.title || 'Aufgabe';
+  if (!radieren) ring.hidden = true;
+}
+const mitAufgabe = () => seiten.findLast(p => p.a);
+function merken(schritt) { schritte.push(schritt); if (schritte.length > SCHRITTE) schritte.shift(); }
+function geaendert(p) { p.rev++; p.dirty = true; stand = Math.max(Date.now(), stand + 1); sichern(p); leiste(); }
+function setzen(p, liste) { merken({id: p.id, s: p.s}); p.s = liste; geaendert(p); auffuellen(); }
+
+const ort = (e, p) => {
+  const r = papier.getBoundingClientRect(), g = v => Math.round(v * 8) / 8;
+  return [g(Math.min(Math.max((e.clientX - r.left) / p.f, 1), p.b - 1)), g(Math.min(Math.max((e.clientY - r.top + oben - p.y) / p.f, 1), p.h - 1))];
+};
+const unter = e => { const y = e.clientY - papier.getBoundingClientRect().top + oben; return seiten.findLast(p => p.y <= y + FUGE / 2) || seiten[0]; };
+const einzeln = e => { const l = e.getCoalescedEvents ? e.getCoalescedEvents() : []; return l.length ? l : [e]; };
+const druck = e => e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : .5;
+
+function punkt(e) {
+  const d = akt.d, [x, y] = ort(e, akt.p), n = d.length;
+  if (n && Math.hypot(x - d[n - 3], y - d[n - 2]) < .8) return;
+  const p = n ? d[n - 1] * .6 + druck(e) * .4 : druck(e);   // geglättet, damit die Linie ruhig bleibt
+  d.push(x, y, Math.round(p * 20) / 20);
+  const c = blaetter.get(akt.p); if (c) abschnitt(c.k, d, n);
+}
+function abstand(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+}
+function trifft({d, b}, x, y, r) {
+  if (x < b[0] - r || x > b[2] + r || y < b[1] - r || y > b[3] + r) return false;
+  if (d.length === 3) return Math.hypot(x - d[0], y - d[1]) <= r;
+  for (let i = 3; i < d.length; i += 3) if (abstand(x, y, d[i - 3], d[i - 2], d[i], d[i + 1]) <= r) return true;
+  return false;
+}
+function weg(e) {
+  const p = akt.p, [x, y] = ort(e, p), [vx, vy] = akt.letzt || [x, y], r = RADIUS / p.f;
+  const n = Math.max(1, Math.ceil(Math.hypot(x - vx, y - vy) / (r / 2)));
+  let rest = p.s;
+  for (let i = 1; i <= n; i++) { const qx = vx + (x - vx) * i / n, qy = vy + (y - vy) * i / n; rest = rest.filter(k => !trifft(k, qx, qy, r)); }
+  akt.letzt = [x, y];
+  if (rest.length !== p.s.length) { p.s = rest; malenBald(p); }
+}
+function ringZeigen(e) {
+  const r = papier.getBoundingClientRect();
+  ring.hidden = false; ring.style.transform = `translate(${e.clientX - r.left}px,${e.clientY - r.top}px)`;
+}
+function beenden() {   // schließt den laufenden Strich ab
+  if (!akt) return;
+  const a = akt, p = a.p; akt = null; letzteEingabe = Date.now();
+  if (a.radiert) { if (p.s !== a.vorher) { merken({id: p.id, s: a.vorher}); geaendert(p); malen(p); auffuellen(); } if (a.typ !== 'mouse') ring.hidden = true; }
+  else if (a.d.length) { const c = blaetter.get(p); if (c) ende(c.k, a.d); setzen(p, p.s.concat(strich(a.d))); }
+}
+function verwerfen() {   // war kein Schreiben: Handballen vor dem Stift, oder erster von zwei Fingern
+  const a = akt; akt = null; if (a.radiert) a.p.s = a.vorher; malen(a.p);
+}
+
+/* Der Stift schreibt, der Finger scrollt. Wer keinen Stift hat, schreibt mit einem Finger und scrollt mit zweien.
+   Rund um einen Stiftstrich zählt keine Berührung, damit der Handballen das Blatt nicht verschiebt. */
+let zug = null, schwung = 0, letzteEingabe = 0, stiftZeit = 0;
+const anhalten = () => { zug = null; cancelAnimationFrame(schwung); schwung = 0; };
+function gleiten(v) {   // v in Pixel je Millisekunde
+  let t = performance.now();
+  const weiter = jetzt => { const dt = Math.min(jetzt - t, 50); t = jetzt; const vor = oben; rollen(oben + v * dt); v *= Math.pow(.9972, dt); schwung = Math.abs(v) > .02 && oben !== vor ? requestAnimationFrame(weiter) : 0; };
+  schwung = requestAnimationFrame(weiter);
+}
+papier.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  e.preventDefault();
+  const finger = e.pointerType === 'touch';
+  if (e.pointerType === 'pen') {
+    if (!stiftDa) { stiftDa = true; lager.set('stift', '1'); }
+    if (akt && akt.typ === 'touch') verwerfen();
+    anhalten(); stiftZeit = Date.now();
+  }
+  if (finger && (stiftDa || (akt && akt.typ === 'touch'))) {
+    if (akt && akt.typ !== 'touch' || Date.now() - stiftZeit < 500 || (zug && zug.los)) return;
+    if (stiftDa && (zug || Math.max(e.width, e.height) > 80)) { zug = null; return; }   // mehrere oder große Flächen: Handballen
+    if (akt) verwerfen();
+    anhalten(); zug = {id: e.pointerId, y: e.clientY, oben, los: false, spur: []};
+    try { papier.setPointerCapture(e.pointerId); } catch {}
+    return;
+  }
+  if (akt || (finger && zug) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  anhalten();
+  if (!/fehler|laedt/.test($('meldung').className)) $('meldung').hidden = true;
+  try { papier.setPointerCapture(e.pointerId); } catch {}
+  const radiert = radieren || !!(e.buttons & 32), p = unter(e);
+  akt = {id: e.pointerId, typ: e.pointerType, radiert, p, vorher: p.s, d: []};
+  if (radiert) { ringZeigen(e); weg(e); } else { if (blaetter.has(p)) tinte(blaetter.get(p).k); punkt(e); }
+});
+papier.addEventListener('pointermove', e => {
+  if (zug && e.pointerId === zug.id) {
+    const d = zug.y - e.clientY;
+    if (!zug.los && Math.abs(d) < 10) return;
+    if (!zug.los) { zug.los = true; zug.y = e.clientY; return; }
+    zug.spur.push([performance.now(), e.clientY]); if (zug.spur.length > 6) zug.spur.shift();
+    rollen(zug.oben + d); return;
+  }
+  if (!akt) { if (radieren && e.pointerType !== 'touch') ringZeigen(e); return; }
+  if (e.pointerId !== akt.id) return;
+  e.preventDefault(); if (akt.typ === 'pen') stiftZeit = Date.now();
+  if (akt.radiert) { ringZeigen(e); einzeln(e).forEach(weg); } else einzeln(e).forEach(punkt);
+});
+const hoch = e => {
+  if (zug && e.pointerId === zug.id) {
+    const a = zug.spur[0], b = zug.spur[zug.spur.length - 1]; zug = null;
+    if (e.type === 'pointerup' && a && b[0] - a[0] > 5 && performance.now() - b[0] < 60) gleiten((a[1] - b[1]) / (b[0] - a[0]));
+  }
+  if (akt && e.pointerId === akt.id) { if (akt.typ === 'pen') stiftZeit = Date.now(); beenden(); }
+};
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) papier.addEventListener(n, hoch);
+papier.addEventListener('pointerleave', () => { if (!akt) ring.hidden = true; });
+papier.addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); if (!akt) { anhalten(); rollen(oben + e.deltaY * (e.deltaMode === 1 ? 32 : 1)); } }, {passive: false});
+// Safari: ohne das gehen schnelle Striche an Zoom, Markieren oder Scrollen verloren.
+for (const n of ['touchstart', 'touchmove']) papier.addEventListener(n, e => { if (!e.target.closest('button')) e.preventDefault(); }, {passive: false});
+for (const n of ['gesturestart', 'contextmenu', 'selectstart', 'dragstart']) document.addEventListener(n, e => e.preventDefault());
+
+$('stift').onclick = () => { radieren = false; leiste(); };
+$('radierer').onclick = () => { if (!radieren) melden('Berühr einen Strich, dann verschwindet er ganz.', '', 2500); radieren = true; leiste(); };
+$('undo').onclick = () => {
+  beenden(); anhalten();
+  const z = schritte.pop(); if (!z) return;
+  if (z.alle) {   // was nach dem Leeren dazukam, bleibt hinten dran
+    const alt = new Set(z.alle.map(p => p.a?.kenn)), neu = seiten.filter(p => p.s.length || (p.a && !alt.has(p.a.kenn)));
+    seiten = [...z.alle.filter((p, i) => i < z.alle.length - 1 || !leer(p)), ...neu]; if (!seiten.length) seiten = [leereSeite()];
+    seiten.forEach(p => { p.f = 0; }); seiten.forEach(geaendert); auffuellen(); rollen(z.oben);
+  } else {
+    const p = seiten.find(p => p.id === z.id);
+    if (p) {
+      const vor = new Set(p.s), nach = new Set(z.s), b = [...p.s.filter(k => !nach.has(k)), ...z.s.filter(k => !vor.has(k))].reduce((b, k) => [0, Math.min(b[1], k.b[1]), 0, Math.max(b[3], k.b[3])], [0, 1e9, 0, 0]);
+      p.s = z.s; geaendert(p); passen(p); auffuellen(); malen(p); if (b[1] < 1e9) hinzeigen(p, b);
+    }
+  }
+  leiste();
+};
+$('zur').onclick = () => { beenden(); anhalten(); const p = mitAufgabe(); if (p) rollen(p.y); };
+let zuLeeren = null;
+$('leeren').onclick = () => {
+  beenden(); anhalten();
+  const sicht = p => Math.min(p.y + p.h * p.f, oben + vh) - Math.max(p.y, oben);   // die Seite mit Schrift, von der am meisten zu sehen ist
+  zuLeeren = seiten.filter(p => p.s.length && sicht(p) > 0).sort((a, b) => sicht(b) - sicht(a))[0] || null;
+  const n = seiten.filter(p => p.s.length).length, nr = seiten.indexOf(zuLeeren) + 1;
+  $('fragetitel').textContent = zuLeeren ? `Seite ${nr} leeren?` : 'Alle Seiten leeren?';
+  $('ja').hidden = !zuLeeren; $('ja').textContent = `Seite ${nr} leeren`;
+  $('jaalle').hidden = zuLeeren && n < 2;
+  $('jaalle').textContent = n > 1 ? `Alle ${n} beschriebenen Seiten leeren` : 'Alles leeren';
+  $('frage').showModal();
+};
+$('nein').onclick = () => $('frage').close();
+$('ja').onclick = () => { $('frage').close(); const p = zuLeeren; setzen(p, []); malen(p); };
+$('jaalle').onclick = () => {
+  $('frage').close(); merken({alle: seiten, oben});
+  const a = mitAufgabe()?.a || null;
+  seiten = [{...leereSeite(), a}]; geaendert(seiten[0]); auffuellen(); rollen(0); leiste();
+};
+addEventListener('keydown', e => { 
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); $('undo').click(); }
+  const weit = {PageDown: .85, PageUp: -.85, ArrowDown: .1, ArrowUp: -.1}[e.key];
+  if (weit && !akt && !$('frage').open) { e.preventDefault(); anhalten(); rollen(oben + weit * vh); }
+});
+
+let uhr = 0;
+function melden(t, art = '', ms = 0) {
+  const m = $('meldung');
+  if (!art && !m.hidden && /laedt|gut/.test(m.className)) return false;   // Hinweise verdecken nie, ob gespeichert ist
+  clearTimeout(uhr);
+  m.className = art; $('mtext').textContent = t;
+  $('nochmal').hidden = $('zu').hidden = art !== 'fehler';
+  m.hidden = false; if (ms) uhr = setTimeout(() => { m.hidden = true; }, ms);
+  return true;
+}
+$('zu').onclick = () => { $('meldung').hidden = true; };
+
+/* ---------- Sichern: sofort im Gerät, kurz danach in db ---------- */
+const kopf = p => ({id: p.id, w: Math.round(p.w), teile: p.teile, asset: p.asset, abg: p.abg});
+const heftLokal = () => lokalOk && lager.set('heft', JSON.stringify({stand, gesichert, cur, off: seiten[cur]?.f ? (oben - seiten[cur].y) / seiten[cur].f : 0, seiten: seiten.map(kopf)}));
+const seiteLokal = p => (!p.a || lager.set('a.' + p.id, JSON.stringify(p.a))) && lager.set('s.' + p.id, packen(p.s));
+const lesen = t => { try { return JSON.parse(t) || null; } catch { return null; } };
+let lokalOk = true, dbOk = false, gewarnt = false;
+function sichern(p) {
+  lokalOk = lokalOk && seiteLokal(p) && heftLokal();   // einmal gescheitert: der alte Stand im Gerät bleibt stehen, db gilt
+  warnen(); spaeter(3000);
+}
+function warnen() {
+  if (lokalOk || dbOk || gewarnt) return;
+  gewarnt = melden('Automatisches Sichern geht gerade nicht. Tipp auf Fertig, bevor du das Blatt schließt.', '', 6000);
+}
+let start = {i: 0, off: 0};
+function ausLager() {
+  try {
+    const h = JSON.parse(lager.get('heft')); if (!h || !h.seiten.length) return;
+    seiten = h.seiten.map(k => ({...leereSeite(), ...k, a: lesen(lager.get('a.' + k.id)), s: auspacken(lager.get('s.' + k.id))}));
+    start = {i: Math.min(h.cur | 0, seiten.length - 1), off: +h.off || 0}; stand = h.stand; gesichert = h.gesichert || 0;
+  } catch {}
+}
+function lagerAufraeumen() {   // Seiten, die es nicht mehr gibt
+  try {
+    const da = new Set(seiten.map(p => p.id));
+    Object.keys(localStorage).filter(k => /^rechenblatt\.[sa]\./.test(k) && !da.has(k.slice(14))).forEach(k => localStorage.removeItem(k));
+  } catch {}
+}
+
+const frist = (v, ms) => Promise.race([v, new Promise((_, nein) => setTimeout(() => nein({code: 'zeit'}), ms))]);
+const holen = n => { try { return window.claude?.use ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null); } catch { return Promise.resolve(null); } };
+const dbDa = holen('db'), assetsDa = holen('assets');
+
+let db = null, abgeglichen = false, versucht = false, laeuft = false, wecker = 0, fern = new Set();
+const spaeter = ms => { clearTimeout(wecker); wecker = setTimeout(hochladen, ms); };
+const STUECK = 180000;   // ein db-Dokument fasst höchstens 256 KiB
+
+async function abgleichen() {   // holt einen neueren Stand, etwa von einem anderen Gerät
+  const vorher = stand, snap = await frist(db.doc('entwurf/heft').get(), 20000);
+  const h = snap.exists ? snap.data() : null;
+  if (h) for (const k of h.seiten) for (let i = 0; i < k.teile; i++) fern.add(k.id + '.' + i);
+  if (h && h.stand > vorher) {
+    const geholt = [];
+    for (const k of h.seiten) {
+      let t = '', a = null;
+      for (let i = 0; i < k.teile; i++) { const d = await frist(db.doc(`entwurf/${k.id}.${i}`).get(), 20000); if (d.exists) { t += d.data().t; if (!i) a = lesen(d.data().a); } }
+      geholt.push({...leereSeite(), id: k.id, w: k.w, teile: k.teile, asset: k.asset || null, abg: k.abg || '', a, s: auspacken(t)});
+    }
+    beenden(); anhalten();
+    // Gibt es hier Schrift, die noch nicht in db war, bleibt beides: die geholten Seiten und dahinter die eigenen.
+    const da = new Map(geholt.map(p => [p.id, packen(p.s)]));
+    const eigene = stand !== gesichert ? seiten.filter(p => p.s.length && packen(p.s) !== da.get(p.id)) : [];
+    eigene.forEach(p => { if (da.has(p.id)) p.id = neueId(); });
+    const hier = seiten[cur];
+    seiten = [...geholt, ...eigene]; schritte = [];
+    const ziel = eigene.length ? Math.max(seiten.indexOf(hier), 0) : Math.min(h.cur | 0, seiten.length - 1);
+    stand = Math.max(stand, h.stand); if (!eigene.length) gesichert = stand;
+    seiten.forEach(seiteLokal); eigene.forEach(p => { p.dirty = true; });
+    auffuellen(); rollen((seiten[ziel] || seiten[seiten.length - 1]).y); heftLokal(); leiste();
+  } else if (stand && (!h || h.stand < stand)) seiten.forEach(p => { p.dirty = true; });
+  abgeglichen = true; dbOk = true;
+}
+async function hochladen() {
+  clearTimeout(wecker);
+  if (!db || laeuft) return;
+  laeuft = true;
+  try {
+    if (!abgeglichen) { try { await abgleichen(); } catch (e) { versucht = true; aufgabeDrucken(); throw e; } versucht = true; aufgabeDrucken(); }
+    const offen = seiten.filter(p => p.dirty || !p.teile), bis = stand;   // teile 0: noch nie in db
+    if (offen.length) {
+      for (const p of offen) {
+        const rev = p.rev, t = packen(p.s); let i = 0;
+        do { await frist(db.doc(`entwurf/${p.id}.${i}`).set({t: t.slice(i * STUECK, (i + 1) * STUECK), ...(!i && p.a ? {a: JSON.stringify(p.a)} : {})}), 20000); fern.add(p.id + '.' + i); i++; } while (i * STUECK < t.length);
+        p.teile = i; if (p.rev === rev) p.dirty = false;
+      }
+      const liste = seiten.map(kopf);
+      await frist(db.doc('entwurf/heft').set({stand: bis, cur, seiten: liste}), 20000);
+      gesichert = bis; heftLokal();
+      const soll = new Set(liste.flatMap(k => Array.from({length: k.teile}, (_, i) => k.id + '.' + i)));
+      for (const k of [...fern]) if (!soll.has(k)) { await frist(db.doc('entwurf/' + k).delete(), 20000); fern.delete(k); }
+    }
+    dbOk = true;
+  } catch { dbOk = false; warnen(); if (seiten.some(p => p.dirty) || !abgeglichen) spaeter(30000); }
+  laeuft = false;
+  if (dbOk && seiten.some(p => p.dirty)) spaeter(3000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { beenden(); if (seiten.some(p => p.dirty)) hochladen(); }
+  else { if (!hoert) lauschen(); if (db && !seiten.some(p => p.dirty)) { abgeglichen = false; hochladen(); } }
+});
+addEventListener('pagehide', beenden);
+
+/* ---------- Aufgabe ---------- */
+let hoert = false, aufgabe = null, druckt = false, spaeterDrucken = 0;   // aufgabe: letzter Stand aus db
+/* Eine neue Aufgabe kommt auf ein frisches Blatt unter allem bisher Geschriebenen. Steht auf dem Blatt der letzten
+   Aufgabe noch nichts, wird sie dort ersetzt. Schrift wird nie überdruckt und nie gelöscht. */
+async function aufgabeDrucken() {
+  clearTimeout(spaeterDrucken);
+  if (!aufgabe || druckt || !versucht || !vw || (!aufgabe.title && !aufgabe.blocks.length)) return;
+  if (mitAufgabe()?.a.kenn === aufgabe.kenn) return;
+  const nochmal = () => { spaeterDrucken = setTimeout(aufgabeDrucken, 700); };
+  if (akt || zug || $('frage').open || Date.now() - letzteEingabe < 2500) return nochmal();   // nicht mitten im Schreiben springen
+  druckt = true;
+  const a = {...aufgabe, blocks: await Promise.all(aufgabe.blocks.map(async b => {
+    if (b.type !== 'image') return b;
+    const d = await frist(bildLaden(b.asset), 15000).catch(() => null);
+    return d ? {...b, iw: d.img.naturalWidth, ih: d.img.naturalHeight} : b;
+  }))};
+  druckt = false;
+  if (a.kenn !== aufgabe.kenn || akt || zug || Date.now() - letzteEingabe < 2500) return nochmal();
+  const letzte = mitAufgabe(), ab = seiten.indexOf(letzte);
+  let p = [!seiten.slice(ab).some(p => p.s.length) && letzte, seiten[seiten.length - 1]].find(p => p && !p.s.length && !benutzt(p));
+  if (!p) { p = leereSeite(); seiten = [...seiten, p]; }   // benutzt: Zurück könnte dort Schrift zurückholen
+  anhalten(); p.a = a; p.f = 0; geaendert(p); auffuellen(); malen(p); rollen(p.y);
+}
+function lauschen() {
+  if (!db) return; hoert = true;
+  const fehlt = () => { if (!aufgabe) melden('Die Aufgabe ist gerade nicht erreichbar. Schreiben geht trotzdem.', '', 6000); };
+  const t = setTimeout(fehlt, 10000);
+  db.doc('aufgabe/aktuell').onSnapshot(snap => {
+    if (!snap.exists && snap.metadata?.fromCache) return;
+    clearTimeout(t); aufgabe = normal(snap.exists ? snap.data() : {}); aufgabeDrucken();
+  }, () => { clearTimeout(t); hoert = false; fehlt(); });
+}
+
+/* ---------- Fertig ---------- */
+// PNG: Ausschnitt um Schrift und gedruckte Aufgabe, weiß, helle Karos, längste Seite höchstens 1600
+async function bild(p) {
+  let l = 1e9, o = 1e9, r = 0, u = 0; const d = druckbild(p);
+  for (const {b} of p.s) { l = Math.min(l, b[0]); o = Math.min(o, b[1]); r = Math.max(r, b[2]); u = Math.max(u, b[3]); }
+  l = Math.floor(l / KARO - 1) * KARO; o = Math.floor(o / KARO - 1) * KARO;
+  r = Math.max(Math.ceil(r / KARO + 1) * KARO, l + 20 * KARO); u = Math.max(Math.ceil(u / KARO + 1) * KARO, o + 8 * KARO);
+  if (d) {
+    l = Math.min(l, 0); o = Math.min(o, 0); r = Math.max(r, d.rechts); u = Math.max(u, d.unten);
+    await Promise.all(p.a.blocks.filter(b => b.type === 'image').map(b => frist(bildLaden(b.asset), 15000).catch(() => null)));
+  }
+  const f = Math.min(3, 1600 / Math.max(r - l, u - o)), c = document.createElement('canvas');
+  c.width = Math.round((r - l) * f); c.height = Math.round((u - o) * f);
+  const k = c.getContext('2d'); k.setTransform(f, 0, 0, f, -l * f, -o * f);
+  karo(k, l, o, r, u, 1 / f); d?.malen(k, true); striche(k, p.s);
+  return new Promise((ja, nein) => c.toBlob(b => b ? ja({b, breite: c.width, hoehe: c.height}) : nein({code: 'bild'}), 'image/png'));
+}
+async function zweimal(tu) {
+  try { return await tu(); }
+  catch (e) { if (!['store_unavailable', 'unavailable'].includes(e?.code)) throw e; await new Promise(r => setTimeout(r, 800 + Math.random() * 700)); return tu(); }
+}
+const zwei = n => String(n).padStart(2, '0');
+const GRUND = {
+  weg: 'Der Speicher ist gerade nicht erreichbar. Prüf, ob du angemeldet bist.',
+  zeit: 'Das Netz antwortet nicht.',
+  voll: 'Der Speicher ist voll. Sag im Chat Bescheid.',
+  schnell: 'Das war zu oft hintereinander. Warte kurz.',
+  konto: 'Du bist nicht mehr angemeldet. Melde dich neu an.'
+};
+const CODE = {weg: 'weg', zeit: 'zeit', quota_or_state: 'voll', quota_exceeded: 'voll', rate_limited: 'schnell', resource_exhausted: 'schnell', upstream_auth: 'konto', not_granted: 'weg', revoked: 'weg', capability_disabled: 'weg', capability_removed: 'weg'};
+let gibtAb = false;
+addEventListener('beforeunload', e => { if (gibtAb) { e.preventDefault(); e.returnValue = ''; } });   // fragt nach, wo der Browser das zulässt
+async function abgeben() {
+  if (gibtAb) return;
+  beenden(); $('meldung').hidden = true;
+  let titel = ''; const voll = [];   // titel: Aufgabe, zu der die Seite gehört
+  seiten.forEach((p, i) => { if (p.a) titel = p.a.title; if (p.s.length) voll.push({p, s: p.s, nr: i + 1, titel}); });
+  if (!voll.length) return melden('Hier steht noch nichts. Schreib zuerst etwas.', '', 3500);
+  gibtAb = true; const k = $('fertig'); k.disabled = true; k.innerHTML = '<i class="kreis"></i>Speichert';
+  const fortschritt = i => melden('Speichert, bitte offen lassen' + (voll.length > 1 ? `\nSeite ${i} von ${voll.length}` : ''), 'laedt');
+  fortschritt(1);
+  try {
+    const [d, assets] = await frist(Promise.all([dbDa, assetsDa]), 20000);
+    if (!d || !assets) throw {code: 'weg'};
+    let da = new Set(); try { da = new Set((await frist(assets.list(), 15000)).assets.map(a => a.id)); } catch {}
+    const liste = [], jetzt = mitAufgabe()?.a;
+    for (const {p, s: strichliste, nr, titel} of voll) {
+      fortschritt(liste.length + 1);
+      const summe = pruefsumme(packen(strichliste)) + (p.a ? '-' + p.a.kenn : '');
+      if (!(p.asset && p.asset.summe === summe && da.has(p.asset.id))) {   // unveränderte Seiten nicht nochmal hochladen
+        const {b, breite, hoehe} = await bild({s: strichliste, a: p.a, w: p.w});
+        const r = await zweimal(() => frist(assets.upload(b, {type: 'image/png'}), 60000));
+        p.asset = {id: r.id, summe, breite, hoehe};
+      }
+      liste.push({seite: nr, titel, asset: p.asset.id, neu: p.abg !== summe, breite: p.asset.breite, hoehe: p.asset.hoehe});
+    }
+    const j = new Date(), hm = zwei(j.getHours()) + ':' + zwei(j.getMinutes());
+    await zweimal(() => frist(d.doc('abgabe/letzte').set({
+      zeit: j.toISOString(), uhrzeit: `${j.getFullYear()}-${zwei(j.getMonth() + 1)}-${zwei(j.getDate())} ${hm}`,
+      anzahl: liste.length, seiten: liste, aufgabe: {title: jetzt?.title || '', text: (jetzt?.blocks || []).filter(b => b.type === 'text').map(b => b.text).join('\n')}
+    }), 20000));
+    voll.forEach(({p}) => { p.abg = p.asset.summe; }); heftLokal();
+    const mehr = seiten.some(p => p.s.length && voll.find(v => v.p === p)?.s !== p.s);   // beim Speichern weitergeschrieben
+    melden(mehr ? `Gespeichert um ${hm}, aber ohne das, was du währenddessen geschrieben hast. Tipp nochmal auf Fertig.` : `Gespeichert um ${hm}. Du kannst schließen.\nSchreib im Chat: fertig`, 'gut');
+  } catch (e) {
+    heftLokal();
+    melden((GRUND[CODE[e?.code]] || 'Das Speichern hat nicht geklappt.') + ' Deine Schrift ist noch da.', 'fehler');
+  }
+  gibtAb = false; k.disabled = false; k.textContent = 'Fertig';
+}
+$('fertig').onclick = abgeben;
+$('nochmal').onclick = abgeben;
+
+/* ---------- Start ---------- */
+ausLager(); lagerAufraeumen();
+ordnen(); auffuellen(); if (vh) { const p = seiten[start.i] || seiten[seiten.length - 1]; rollen(p.y + start.off * p.f); } leiste();   // auffuellen kann leere Seiten entfernt haben
+const groesse = new ResizeObserver(ordnen); groesse.observe(papier);
+dbDa.then(d => {
+  db = d;
+  if (db) { lauschen(); hochladen(); }
+  else { melden('Die Aufgabe ist gerade nicht erreichbar. Schreiben geht trotzdem.', '', 6000); warnen(); }
+});
+}
+</script>
+</body>
+</html>
